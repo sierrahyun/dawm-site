@@ -182,8 +182,36 @@ function diagResult(v) {
     <div class="card"><h3 class="h2" style="font-size:17px">찾으면 좋은 성분</h3><div class="chips" style="margin:10px 0 20px">${seek.map(i => `<a class="tag good" href="#ing-${i.id}">${esc(i.ko.split('(')[0])}</a>`).join('')}</div>
       <h3 class="h2" style="font-size:17px">조심하면 좋은 성분</h3><div class="chips" style="margin:10px 0 20px">${avoid.length ? avoid.map(i => `<a class="tag warn" href="#ing-${i.id}">${esc(i.ko.split('(')[0])}</a>`).join('') : '<span class="muted small">특별히 피할 성분은 없어요.</span>'}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn gold" href="#home">나만의 다움 열기</a><a class="btn" href="#myroom">My room 가기</a><a class="btn" href="#room-type-${code}">${code} 방 가기</a></div></div>
-  </div>`;
+  </div>
+  <div class="wrap" style="padding-bottom:56px"><div class="tastecta rise">
+    <div><div class="serif" style="font-size:17px;color:#9A6F38">One more step · 선택</div>
+      <h3 class="h2" style="margin:4px 0 6px">${u.taste ? '취향도 다시 알려줄래요?' : '피부 말고, 취향도 알려줄래요?'}</h3>
+      <p class="muted" style="margin:0">같은 ${code}여도 묽은 제형을 좋아하는 사람과 쫀쫀한 크림을 좋아하는 사람은 다르니까요. 제형 · 향 · 끈적임, 3문항이면 점수에 취향까지 반영돼요.</p></div>
+    <div class="acts"><a class="btn dark" href="#taste">취향 알려주기 · 30초</a><a class="btn ghost" href="#home">다음에 할게요</a></div>
+  </div></div>`;
 }
+
+/* ================= TASTE (선택 단계) ================= */
+route('taste', v => {
+  if (!me()) { go('login'); return; }
+  if (!myCode()) { go('diagnosis'); return; }
+  const d = UI.tasteDraft || (UI.tasteDraft = { ...(me().taste || {}) });
+  const done = TASTE_Q.every(x => d[x.k]);
+  v.innerHTML = `<div class="qwrap" style="max-width:820px">
+    <a href="#home" class="small muted">← 건너뛰기</a>
+    <div class="serif" style="font-size:20px;color:#9A6F38;margin-top:18px">My taste · ${myCode()}</div>
+    <h2 class="h1 rise" style="font-size:clamp(22px,3vw,30px);margin:6px 0 4px">사용감과 향, 취향을 알려주세요</h2>
+    <p class="muted" style="margin:0 0 20px">피부 점수는 그대로 두고, 취향에 맞는 제품을 조금 더 위로 올려드려요. 특별한 선호가 없다면 ‘상관없어요’를 골라도 돼요.</p>
+    ${TASTE_Q.map((x, n) => `<div class="qblock rise" style="animation-delay:${n * 0.06}s"><div class="qq"><b>${n + 1}</b>${esc(x.q)}</div><div class="qopts">${x.a.map(([val, t, sub]) => `<button class="qo ${d[x.k] === val ? 'on' : ''}" data-act="tans" data-k="${x.k}" data-v="${val}">${esc(t)}${sub ? `<small class="muted" style="display:block;font-size:12px;margin-top:2px">${esc(sub)}</small>` : ''}</button>`).join('')}</div></div>`).join('')}
+    <button class="btn dark" style="width:100%;height:54px;margin-top:10px" data-act="tsave" ${done ? '' : 'disabled'}>취향 저장하고 추천 보기</button>
+    ${me().taste ? '<div style="text-align:center;margin-top:12px"><button class="btn sm ghost" data-act="tclear">취향 반영 끄기</button></div>' : ''}
+  </div>`;
+});
+act('tans', a => { UI.tasteDraft[a.dataset.k] = a.dataset.v; a.parentElement.querySelectorAll('.qo').forEach(b => b.classList.toggle('on', b === a));
+  const b = $('[data-act="tsave"]'); if (b) b.disabled = !TASTE_Q.every(x => UI.tasteDraft[x.k]);
+  const nb = a.closest('.qblock') && a.closest('.qblock').nextElementSibling; if (nb && nb.classList.contains('qblock') && innerWidth < 760) nb.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+act('tsave', () => { me().taste = { ...UI.tasteDraft }; UI.tasteDraft = null; S.save(); toast('취향을 점수에 반영했어요'); UI.prefs.rec.type = myCode(); go('recommend'); });
+act('tclear', () => { delete me().taste; UI.tasteDraft = null; S.save(); toast('취향 반영을 껐어요'); go('home'); });
 
 /* ================= DICTIONARY ================= */
 UI.prefs.dict = { q: '', g: '', all: false };
@@ -445,6 +473,7 @@ route('recommend', v => {
         <label class="field"><span>카테고리</span><select class="input" id="fcat"><option value="">전체</option>${['클렌징', '토너·패드', '앰플·세럼', '크림', '선케어', '색조'].map(c => `<option ${P.cat === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
         <label class="field"><span>피부타입</span><select class="input" id="ftype"><option value="">선택 안 함</option>${Object.keys(D.sc.names).map(c => `<option ${P.type === c ? 'selected' : ''} value="${c}">${c}${c === myCode() ? ' (나)' : ''}</option>`).join('')}</select></label>
         <label class="field"><span>최대 가격 <b id="fmaxv">${won(P.max)}</b></span><input type="range" id="fmax" min="10000" max="130000" step="5000" value="${P.max}"></label>
+        ${me() && myCode() ? `<div class="tastebox">${me().taste ? `<b>내 취향 반영 중</b><span>${TASTE_Q.map(x => me().taste[x.k] && me().taste[x.k] !== 'any' ? tasteLabel(x.k, me().taste[x.k]) : '').filter(Boolean).join(' · ') || '모두 상관없음'}</span><a href="#taste">수정</a>` : `<b>취향은 아직 반영 전이에요</b><span>제형 · 향 · 끈적임 3문항</span><a href="#taste">취향 알려주기 →</a>`}</div>` : ''}
         <div class="field"><span>제형</span><div class="chips">${texs.map(t => `<button class="chip ${P.tex.includes(t) ? 'on' : ''}" data-act="ftex" data-t="${t}">${t}</button>`).join('')}</div></div>
       </div>
       <div id="reclist"></div></div></div></section>`;
@@ -458,16 +487,16 @@ act('ftex', a => { const T = UI.prefs.rec.tex, t = a.dataset.t; const k = T.inde
 function recList() {
   const P = UI.prefs.rec;
   let L = D.prod.filter(p => (!P.cat || p.cat === P.cat) && p.price <= P.max && (!P.tex.length || P.tex.includes(p.texture)));
-  const out = L.map(p => ({ p, a: P.type ? analyze(p.ing, P.type) : null })).sort((x, y) => P.type ? y.a.score - x.a.score : y.p.pop - x.p.pop);
+  const out = L.map(p => ({ p, a: P.type ? analyze(p.ing, P.type, { prod: p }) : null })).sort((x, y) => P.type ? y.a.score - x.a.score : y.p.pop - x.p.pop);
   $('#reclist').innerHTML = adSlot(myCode(), p => L.includes(p)) + `<div class="small muted" style="margin-bottom:8px">${out.length}개 · ${P.type ? P.type + ' 기준 다움 점수 순' : '피부타입을 고르면 성분 점수로 정렬돼요'}</div>` +
-    (out.length ? out.map(({ p, a }) => `<div style="margin-bottom:10px">${prodRow(p, null, P.type)}${a ? `<div class="small" style="padding:8px 14px 0">${a.good.slice(0, 3).map(g => `<span class="tag good">${esc(g.ing.ko.split('(')[0])}</span>`).join(' ')} ${a.warn.slice(0, 2).map(g => `<span class="tag warn">${esc(g.ing.ko.split('(')[0])}</span>`).join(' ')} ${a.personal.length ? '<span class="tag warn">내 서랍 의심 성분 포함</span>' : ''}</div>` : ''}</div>`).join('') : '<p class="muted">조건에 맞는 제품이 없어요.</p>');
+    (out.length ? out.map(({ p, a }) => `<div style="margin-bottom:10px">${prodRow(p, null, P.type)}${a ? `<div class="small" style="padding:8px 14px 0">${a.good.slice(0, 3).map(g => `<span class="tag good">${esc(g.ing.ko.split('(')[0])}</span>`).join(' ')} ${a.warn.slice(0, 2).map(g => `<span class="tag warn">${esc(g.ing.ko.split('(')[0])}</span>`).join(' ')} ${a.personal.length ? '<span class="tag warn">내 서랍 의심 성분 포함</span>' : ''} ${(a.taste || []).map(t => `<span class="tag ${t.ok ? '' : 'warn'}" style="${t.ok ? 'background:#F3ECF7;color:#6B3D7A' : ''}">${esc(t.t)}</span>`).join(' ')}</div>` : ''}</div>`).join('') : '<p class="muted">조건에 맞는 제품이 없어요.</p>');
 }
 
 /* ================= PRODUCT ================= */
 route('product', (v, id) => {
   const p = D.prodById[id]; if (!p) { v.innerHTML = '<div class="wrap blk">제품을 찾을 수 없어요.</div>'; return; }
   const code = myCode() || UI.prefs.pcode || null;
-  const a = code ? analyze(p.ing, code) : null;
+  const a = code ? analyze(p.ing, code, { prod: p }) : null;
   const goodSet = new Set(a ? a.good.map(x => x.ing.id) : []), warnSet = new Set(a ? a.warn.map(x => x.ing.id) : []), pSet = new Set(a ? a.personal.map(x => x.id) : []);
   const onShelf = me() && st().shelf.some(s => s.pid === p.id);
   v.innerHTML = `<section class="blk"><div class="wrap" style="max-width:980px">
@@ -477,7 +506,7 @@ route('product', (v, id) => {
       <div><div class="muted">${esc(p.brand)} · ${esc(p.company)}</div><h1 class="h1" style="font-size:clamp(24px,3vw,34px)">${esc(p.name)}</h1>
         <div style="margin:8px 0 16px">${esc(p.cat)} · ${esc(p.texture)} · ${esc(p.vol)} · <b>${won(p.price)}</b> <span class="muted small">(참고가)</span></div>
         ${a ? `<div class="card" style="display:flex;gap:18px;align-items:center;background:var(--soft)"><div class="score" style="min-width:86px"><b class="${scClass(a.score)}" style="font-size:40px">${a.score}</b><span>${code} 다움 점수</span></div>
-          <div class="small">${a.good.length ? `<div><b>잘 맞는 이유</b> · ${a.good.slice(0, 4).map(g => esc(g.ing.ko.split('(')[0])).join(', ')}</div>` : ''}${a.warn.length ? `<div style="margin-top:4px"><b style="color:var(--warn)">주의할 점</b> · ${a.warn.slice(0, 4).map(g => esc(g.ing.ko.split('(')[0])).join(', ')}</div>` : ''}${a.personal.length ? `<div style="margin-top:4px"><b style="color:var(--warn)">내 서랍 기록</b> · 안 맞았던 제품의 의심 성분(${a.personal.map(x => esc(x.ko.split('(')[0])).join(', ')})이 들어 있어요</div>` : ''}</div></div>`
+          <div class="small">${a.good.length ? `<div><b>잘 맞는 이유</b> · ${a.good.slice(0, 4).map(g => esc(g.ing.ko.split('(')[0])).join(', ')}</div>` : ''}${a.warn.length ? `<div style="margin-top:4px"><b style="color:var(--warn)">주의할 점</b> · ${a.warn.slice(0, 4).map(g => esc(g.ing.ko.split('(')[0])).join(', ')}</div>` : ''}${a.personal.length ? `<div style="margin-top:4px"><b style="color:var(--warn)">내 서랍 기록</b> · 안 맞았던 제품의 의심 성분(${a.personal.map(x => esc(x.ko.split('(')[0])).join(', ')})이 들어 있어요</div>` : ''}${tasteHTML(a)}${me() && myCode() && !me().taste ? `<div style="margin-top:6px"><a href="#taste" class="muted">사용감·향 취향도 점수에 반영하기 →</a></div>` : ''}</div></div>`
           : `<div class="card" style="background:var(--soft)"><b>내 피부 기준 점수 보기</b><p class="small muted" style="margin:4px 0 10px">진단하면 자동으로 보여요. 지금은 피부타입을 골라 미리 볼 수 있어요.</p><select class="input" id="pcode" style="max-width:240px"><option value="">피부타입 선택</option>${Object.keys(D.sc.names).map(c => `<option>${c}</option>`).join('')}</select></div>`}
         ${me() && myCode() ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn ${onShelf ? '' : 'gold'}" data-act="toshelf" data-id="${p.id}">${onShelf ? '선반에 있어요 ✓' : '내 선반에 담기'}</button><button class="btn" data-act="todrawer" data-id="${p.id}">안 맞았어요</button><a class="btn" href="#naum" data-act="asknaum" data-q="${esc(p.tag)} 나한테 맞을까?">나움에게 묻기</a></div>` : ''}
       </div></div>
@@ -633,7 +662,7 @@ const AD_MIN = 70;
 function pickAd(code, filter) {
   if (!code) return null;
   const sus = suspects();
-  const c = ADS.map(a => { const p = D.prodById[a.pid]; const an = analyze(p.ing, code); return { ...a, p, an, rank: a.bid * an.score / 100 }; })
+  const c = ADS.map(a => { const p = D.prodById[a.pid]; const an = analyze(p.ing, code, { prod: p }); return { ...a, p, an, rank: a.bid * an.score / 100 }; })
     .filter(x => (!filter || filter(x.p)) && x.an.score >= AD_MIN && !x.p.ing.some(i => sus.has(i)) && !st().shelf.some(s => s.pid === x.pid) && !(st().mutedAds || []).includes(x.p.brand))
     .sort((a, b) => b.rank - a.rank);
   return c[0] || null;
@@ -644,7 +673,7 @@ function adSlot(code, filter) {
     ${prodRow(a.p, null, code, `<span class="tag gold">${esc(a.copy)}</span>`)}</div>`;
 }
 act('adwhy', a => {
-  const code = myCode(), ad = ADS.find(x => x.pid === a.dataset.pid), p = D.prodById[ad.pid], an = analyze(p.ing, code);
+  const code = myCode(), ad = ADS.find(x => x.pid === a.dataset.pid), p = D.prodById[ad.pid], an = analyze(p.ing, code, { prod: p });
   modal(`<span class="tag ad">AD</span><h3 class="h2" style="margin:12px 0 6px">왜 이 광고가 보이나요?</h3>
    <div class="adcheck"><div><b>✓</b> ${code} 다움 점수 <b class="${scClass(an.score)}">${an.score}</b> · 노출 기준 ${AD_MIN}점 이상</div>
    <div><b>✓</b> 내 서랍(안 맞았던 제품)의 의심 성분이 들어 있지 않아요</div>

@@ -538,3 +538,9 @@ table.cmp tr.on td:first-child{box-shadow:inset 3px 0 0 var(--accent2)}
 .pt .pform .chk{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px}.pt .pform .pt-btn{justify-self:start}
 @media(max-width:820px){.pt-sec{padding:84px 20px}.pt .stats,.pt .cards3,.pt .scen,.pt .plans,.pt .films{grid-template-columns:1fr}.pt .nums,.pt .road{grid-template-columns:1fr 1fr}.pt-intro{flex-direction:column;align-items:flex-start;gap:20px}.pt .ring{width:220px;height:220px;margin:30px auto}.pt .ring span{transform:rotate(calc(var(--i)*72deg - 90deg)) translateX(110px) rotate(calc(-1*(var(--i)*72deg - 90deg))) translate(-50%,-50%);font-size:12px}.pt .phone{width:180px;height:340px}.pt .stepv{gap:24px}}
 @media(prefers-reduced-motion:reduce){.pt *{transition:none!important;animation:none!important}}
+
+/* taste step */
+.tastecta{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;border:1px solid var(--line);border-radius:22px;padding:24px 28px;background:linear-gradient(135deg,#FFFDF8,#F8EEDD)}
+.tastecta>div:first-child{flex:1;min-width:260px}.tastecta .acts{display:flex;gap:8px;flex-wrap:wrap}
+.qopts .qo small{font-weight:400}
+.tastebox{display:grid;gap:2px;border:1px dashed #D9C6A5;border-radius:14px;padding:12px 14px;margin-bottom:14px;background:#FFFBF3;font-size:14px}.tastebox span{color:var(--muted);font-size:13px}.tastebox a{font-size:13px;font-weight:600;color:var(--ink);margin-top:4px}

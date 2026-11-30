@@ -176,10 +176,37 @@ function analyze(ingIds, code, opts = {}) {
     else if (g.length && !filler) { score += 5 * w * g.length; if (!BASE_ING.has(id)) good.push({ ing, axes: g }); }
     if (sus.has(id)) { score -= 12; personal.push(ing); }
   });
+  const taste = [];
+  const T = !opts.noPersonal && me() && me().taste;
+  if (T && opts.prod && code === myCode()) tasteAdj(opts.prod, ingIds, T).forEach(t => { score += t.d; taste.push(t); });
   score = Math.max(5, Math.min(98, Math.round(score)));
-  return { score, good, warn, personal };
+  return { score, good, warn, personal, taste };
 }
-const productScore = (p, code) => analyze(p.ing, code).score;
+/* 취향(사용감·향·제형) — 진단 뒤 선택으로 입력. '상관없음'이면 점수에 영향 없음 */
+const TEX_GROUP = { '워터': 'light', '토너': 'light', '미스트': 'light', '젤': 'light', '패드': 'light', '에센스': 'light', '젤크림': 'mid', '세럼': 'mid', '로션': 'mid', '크림': 'rich', '밤': 'rich', '오일': 'rich' };
+const TASTE_Q = [
+  { k: 'tex', q: '어떤 제형에 손이 가요?', a: [['light', '가볍고 묽은 제형', '워터 · 젤 · 에센스'], ['mid', '적당한 제형', '로션 · 세럼 · 젤크림'], ['rich', '쫀쫀하고 리치한 제형', '크림 · 밤 · 오일'], ['any', '상관없어요', '']] },
+  { k: 'scent', q: '향은 어떤 게 좋아요?', a: [['none', '향이 없는 게 좋아요', '무향'], ['mild', '은은한 향은 괜찮아요', ''], ['like', '향이 있는 게 좋아요', ''], ['any', '상관없어요', '']] },
+  { k: 'sticky', q: '바르고 난 뒤 끈적임은 어때요?', a: [['hate', '끈적이는 건 싫어요', '산뜻한 마무리'], ['ok', '조금은 괜찮아요', ''], ['any', '상관없어요', '']] },
+];
+const tasteLabel = (k, v) => { const q = TASTE_Q.find(x => x.k === k), a = q && q.a.find(x => x[0] === v); return a ? a[1] : ''; };
+function tasteAdj(p, ids, T) {
+  const out = [], g = TEX_GROUP[p.texture];
+  if (g && T.tex && T.tex !== 'any') {
+    if (g === T.tex) out.push({ d: 4, t: `${p.texture} 제형이라 취향에 맞아요`, ok: true });
+    else if ((g === 'light' && T.tex === 'rich') || (g === 'rich' && T.tex === 'light')) out.push({ d: -5, t: `${p.texture} 제형은 선호 제형과 달라요`, ok: false });
+  }
+  const frag = ids.some(id => id === 'parfum' || id === 'essential-oils' || (D.ingById[id] && D.ingById[id].tags.includes('allergen')));
+  if (T.scent === 'none') out.push(frag ? { d: -6, t: '향 성분이 있어요 (무향 선호)', ok: false } : { d: 3, t: '무향이라 취향에 맞아요', ok: true });
+  else if (T.scent === 'like' && frag) out.push({ d: 2, t: '향이 있는 제품이에요', ok: true });
+  if (T.sticky === 'hate') {
+    if (p.texture === '밤' || p.texture === '오일') out.push({ d: -5, t: '끈적임이 남을 수 있어요', ok: false });
+    else if (g === 'light') out.push({ d: 2, t: '산뜻하게 마무리돼요', ok: true });
+  }
+  return out;
+}
+const tasteHTML = a => a && a.taste && a.taste.length ? `<div style="margin-top:4px"><b>내 취향</b> · ${a.taste.map(t => `<span style="color:${t.ok ? 'inherit' : 'var(--warn)'}">${esc(t.t)}</span>`).join(', ')}</div>` : '';
+const productScore = (p, code) => analyze(p.ing, code, { prod: p }).score;
 const scClass = s => s >= 75 ? 'sc-hi' : s >= 55 ? 'sc-mid' : 'sc-lo';
 
 /* parse a pasted ingredient list (Korean or INCI) into ingredient ids */

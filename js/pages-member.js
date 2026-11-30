@@ -288,7 +288,7 @@ function naumReply(q) {
   }
   const p = findProduct(q);
   if (p) {
-    const a = analyze(p.ing, code);
+    const a = analyze(p.ing, code, { prod: p });
     let t = `${p.brand} ${p.name}, ${code} 기준으로 봤어요. `;
     if (a.personal.length) t += `서랍 속 안 맞았던 제품과 같은 의심 성분(${a.personal.map(x => x.ko.split('(')[0]).join(', ')})이 있어요. 쓴다면 귀 뒤에 2~3일 패치 테스트부터 해요.`;
     else if (a.score >= 75) t += '전성분상 잘 맞을 가능성이 높아요.';
@@ -311,7 +311,7 @@ function naumReply(q) {
   }
   if (/선크림|자외선|선케어|추천/.test(q)) {
     const cat = /선/.test(q) ? '선케어' : null;
-    const L = D.prod.filter(p => (!cat || p.cat === cat || p.ing.includes('zinc-oxide')) && !st().shelf.some(s => s.pid === p.id)).map(p => ({ p, a: analyze(p.ing, code) })).sort((a, b) => b.a.score - a.a.score).slice(0, 3);
+    const L = D.prod.filter(p => (!cat || p.cat === cat || p.ing.includes('zinc-oxide')) && !st().shelf.some(s => s.pid === p.id)).map(p => ({ p, a: analyze(p.ing, code, { prod: p }) })).sort((a, b) => b.a.score - a.a.score).slice(0, 3);
     const ad = pickAd(code, p => !cat || p.cat === cat);
     return { w: 'naum', t: `${code} 기준 지금 선반에 없는 제품 중 점수가 높은 순이에요.${ad ? ' 마지막 하나는 광고인데, 같은 기준을 통과한 것만 보여드려요.' : ''}`, card: L.map(x => `<a class="verdict" style="display:flex;gap:10px;align-items:center;text-decoration:none" href="#product-${x.p.id}"><b class="${scClass(x.a.score)}" style="font-size:22px">${x.a.score}</b><span><span class="small muted">${esc(x.p.brand)}</span><br><b class="small">${esc(x.p.name)}</b></span></a>`).join('') + (ad && !L.some(x => x.p.id === ad.pid) ? `<div class="verdict" style="display:flex;gap:10px;align-items:center"><span class="tag ad">AD</span><a href="#product-${ad.pid}" style="flex:1;text-decoration:none"><span class="small muted">${esc(ad.p.brand)} 후원 · 적합도 ${ad.an.score}</span><br><b class="small">${esc(ad.p.name)}</b></a><button class="adwhy" data-act="adwhy" data-pid="${ad.pid}">왜?</button></div>` : '') };
   }
