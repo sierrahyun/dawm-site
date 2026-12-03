@@ -544,3 +544,19 @@ table.cmp tr.on td:first-child{box-shadow:inset 3px 0 0 var(--accent2)}
 .tastecta>div:first-child{flex:1;min-width:260px}.tastecta .acts{display:flex;gap:8px;flex-wrap:wrap}
 .qopts .qo small{font-weight:400}
 .tastebox{display:grid;gap:2px;border:1px dashed #D9C6A5;border-radius:14px;padding:12px 14px;margin-bottom:14px;background:#FFFBF3;font-size:14px}.tastebox span{color:var(--muted);font-size:13px}.tastebox a{font-size:13px;font-weight:600;color:var(--ink);margin-top:4px}
+
+/* buy check */
+.buy .bh{border-radius:16px;padding:14px 16px;margin-top:6px;background:#F1F6EE}
+.buy.mid .bh{background:#FBF1E2}.buy.no .bh{background:#FBE9E6}
+.buy .bk{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 9px;border-radius:999px;background:#3F7A4C;color:#fff}
+.buy.mid .bk{background:#B7772B}.buy.no .bk{background:#B5483B}
+.buy .bh b{display:block;font-size:18px;margin-top:6px}.buy .bh p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.buy .brows{margin-top:10px;border:1px solid var(--line);border-radius:16px;padding:10px 14px;background:var(--bg)}
+.buy .bt{font-size:12px;color:var(--muted);margin-bottom:4px}
+.buy .br{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.5}.buy .br:first-of-type{border-top:0}
+.buy .bl{flex:0 0 auto;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:#EFE8DD;color:#6B5A49}
+.buy .bl.no{background:#FBE1DC;color:#A2392C}.buy .bl.mid{background:#F8E6C8;color:#8A5A1C}.buy .bl.ok{background:#E2EFDF;color:#2F6B3B}
+.buy .balt{display:flex;gap:10px;align-items:center;margin-top:10px;padding:10px 14px;border-radius:14px;border:1px dashed var(--accent);text-decoration:none;color:var(--ink)}.buy .balt small{color:var(--accent);font-weight:700}.buy .balt b{flex:1;font-size:14px}.buy .balt em{font-style:normal;font-weight:700}
+.cands{display:grid;gap:6px;margin-top:10px}.cand{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:6px 12px 6px 6px;cursor:pointer;font:inherit;color:var(--ink)}
+.cand:hover{border-color:var(--ink)}.cand .pvis{width:44px;height:44px;flex:0 0 auto;border-radius:10px}.cand small{display:block;color:var(--muted);font-size:12px}.cand b{font-size:14px}.cand.none{justify-content:center;color:var(--muted);padding:10px}
+.reading:after{content:'';display:inline-block;width:1.2em;text-align:left;animation:rdots 1.2s steps(4) infinite}@keyframes rdots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}

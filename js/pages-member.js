@@ -252,10 +252,8 @@ route('naum', v => {
     <button class="rbtn dark" aria-label="보내기">${ICON.send}</button></div>
     <div class="chips" style="max-width:820px;margin:8px auto 0;gap:6px">${['오늘 나이트 루틴 짜줘', '아쿠아밤 나한테 맞을까?', '레티놀이랑 연고 같이 써도 돼?', '나한테 맞는 선크림 추천'].map(q => `<button type="button" class="chip" style="height:32px;font-size:13px;background:var(--bg)" data-act="chatq" data-q="${q}">${q}</button>`).join('')}</div>
   </form>`;
-  $('#chatimg').addEventListener('change', e => {
-    const f = e.target.files[0]; if (!f) return;
-    const r = new FileReader(); r.onload = () => { pushChat({ w: 'me', img: r.result }); setTimeout(() => pushChat({ w: 'naum', t: '사진 잘 받았어요! 사진 속 성분표 글자를 읽는 기능(OCR)은 배포 버전에서 연결할 예정이에요. 지금은 패키지의 제품명이나 전성분을 그대로 복사해 보내주면 바로 판정해 드릴게요.' }), 600); }; r.readAsDataURL(f);
-  });
+  $('#chatimg').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) photoAsk(f); });
+  setTimeout(warmOCR, 1200);
   scrollChat();
   if (UI.pendingAsk) { const q = UI.pendingAsk; UI.pendingAsk = null; setTimeout(() => sendChat(q), 300); }
 });
@@ -274,6 +272,112 @@ function verdictCard(title, a) {
   ${a.warn.length ? `<div class="small" style="margin-top:6px"><b>주의</b> ${a.warn.slice(0, 4).map(g => `<span class="tag warn">${esc(g.ing.ko.split('(')[0])}</span>`).join(' ')}</div>` : ''}
   ${a.personal.length ? `<div class="small" style="margin-top:6px"><b>서랍 기록</b> ${a.personal.map(g => `<span class="tag warn">${esc(g.ko.split('(')[0])}</span>`).join(' ')}</div>` : ''}</div>`;
 }
+/* ================= "이거 사도 돼?" — 내 선반 기준 구매 판단 ================= */
+const CAT_SAME = { '토너·패드': '토너·패드', '앰플·세럼': '앰플·세럼', '크림': '크림', '선케어': '선케어', '클렌징': '클렌징', '색조': '색조' };
+const relKind = t => /피하|겹치지|빼기|나눠/.test(t) ? 'no' : 'with';
+const consOf = ids => D.con.filter(c => c.members.some(m => ids.includes(m.id)) && c.id !== 'fragrance' && c.id !== 'alcohol');
+function shelfItems() { return st().shelf.map(s => { const info = itemInfo(s); if (!info) return null; const ids = s.pid ? info.p.ing : (s.ing || []); return { s, info, ids, cons: consOf(ids) }; }).filter(Boolean); }
+function buyCheck(p) {
+  const code = myCode(), a = analyze(p.ing, code, { prod: p }), mine = consOf(p.ing), items = shelfItems();
+  const onShelf = items.some(x => x.s.pid === p.id);
+  const dup = [], clash = [], pair = [];
+  items.forEach(x => {
+    if (x.s.pid === p.id) return;
+    if (x.info.cat === p.cat) { const share = mine.filter(c => x.cons.some(d => d.id === c.id) && !['ha', 'nmf'].includes(c.id)); dup.push({ x, share }); }
+    mine.forEach(c => c.rel.forEach(r => { if (x.cons.some(d => d.id === r.id)) (relKind(r.t) === 'no' ? clash : pair).push({ x, c, d: D.conById[r.id], t: r.t }); }));
+    x.cons.forEach(d => d.rel.forEach(r => { if (relKind(r.t) === 'no' && mine.some(c => c.id === r.id) && !clash.some(k => k.x === x)) clash.push({ x, c: D.conById[r.id], d, t: r.t }); }));
+  });
+  clash.sort((a, b) => (/피하|겹치지/.test(b.t) ? 1 : 0) - (/피하|겹치지/.test(a.t) ? 1 : 0));
+  const clashU = clash.filter((k, i) => clash.findIndex(z => z.x === k.x) === i);
+  const pairU = pair.filter((k, i) => pair.findIndex(z => z.x === k.x) === i && !clashU.some(z => z.x === k.x) && !dup.some(z => z.x === k.x && z.share.length)).slice(0, 2);
+  const dupStrong = dup.filter(d => d.share.length);
+  const shelfIds = new Set(items.map(x => x.s.pid));
+  const alt = D.prod.filter(q => q.id !== p.id && q.cat === p.cat && !shelfIds.has(q.id)).map(q => ({ q, an: analyze(q.ing, code, { prod: q }) }))
+    .filter(z => !z.an.personal.length && z.an.score >= a.score + 5).sort((x, y) => y.an.score - x.an.score || y.q.pop - x.q.pop)[0];
+  let v;
+  if (onShelf) v = { k: 'ok', h: '이미 선반에 있는 제품이에요', s: '다 쓰고 다시 사도 괜찮아요.' };
+  else if (a.personal.length) v = { k: 'no', h: '이번엔 넘기는 게 좋아요', s: `안 맞았던 제품과 같은 의심 성분(${a.personal.map(x => x.ko.split('(')[0]).join(', ')})이 들어 있어요.` };
+  else if (a.score < 60) v = { k: 'no', h: '다른 선택을 추천해요', s: `${code} 기준 ${a.score}점이라 더 맞는 제품이 있어요.` };
+  else if (dupStrong.length) v = { k: 'mid', h: '비슷한 제품이 이미 있어요', s: `선반의 ${dupStrong[0].x.info.name}와 역할이 겹쳐요. 다 쓴 뒤에 바꿔보는 걸 추천해요.` };
+  else if (clashU.length) v = { k: 'mid', h: '사도 좋지만, 쓰는 날을 나눠요', s: `선반의 ${clashU[0].x.info.name}와 같은 날 쓰면 자극이 될 수 있어요.` };
+  else v = { k: 'ok', h: '사도 좋아요', s: `${code} 기준 ${a.score}점이고, 지금 루틴과도 잘 맞아요.` };
+  return { p, a, v, dup, dupStrong, clash: clashU, pair: pairU, alt, onShelf };
+}
+function buyCard(r) {
+  const { p, a, v } = r, nm = x => esc(x.info.name);
+  const rows = [];
+  if (!r.onShelf) {
+    if (r.dupStrong.length) r.dupStrong.forEach(d => rows.push(['겹침', 'mid', `<b>${nm(d.x)}</b> · 같은 ${esc(p.cat)}이고 둘 다 ${d.share.map(c => esc(c.name.split(' ')[0])).join('·')} 계열`]));
+    else if (r.dup.length) rows.push(['같은 단계', 'soft', `<b>${nm(r.dup[0].x)}</b> · 같은 ${esc(p.cat)} 단계 제품이 이미 있어요`]);
+    r.clash.forEach(k => rows.push(['충돌', 'no', `<b>${nm(k.x)}</b> · ${esc(k.c.name.split(' ')[0])} × ${esc(k.d.name.split(' ')[0])}, ${esc(k.t)}`]));
+    r.pair.forEach(k => rows.push(['궁합', 'ok', `<b>${nm(k.x)}</b> · ${esc(k.t)}`]));
+    if (!rows.length) rows.push(['선반', 'ok', '지금 선반 제품과 겹치거나 부딪히는 성분이 없어요']);
+  }
+  return `<div class="buy ${v.k}"><div class="bh"><span class="bk">${v.k === 'ok' ? '사도 좋아요' : v.k === 'mid' ? '잠깐만요' : '추천하지 않아요'}</span><b>${esc(v.h)}</b><p>${esc(v.s)}</p></div>
+    ${verdictCard(p.brand + ' ' + p.name, a)}
+    ${rows.length ? `<div class="brows"><div class="bt">내 선반 기준으로 보면</div>${rows.map(([t, k, h]) => `<div class="br"><span class="bl ${k}">${t}</span><span>${h}</span></div>`).join('')}</div>` : ''}
+    ${r.alt && v.k !== 'ok' ? `<a class="balt" href="#product-${r.alt.q.id}"><small>더 맞는 대체품</small><b>${esc(r.alt.q.brand)} ${esc(r.alt.q.name)}</b><em>${r.alt.an.score}점</em></a>` : ''}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><a class="btn sm" href="#product-${p.id}">전성분 보기</a>${r.onShelf ? '' : `<button class="btn sm" data-act="toshelf" data-id="${p.id}">선반에 담기</button>`}</div></div>`;
+}
+function buyReply(p, lead) {
+  const r = buyCheck(p);
+  return { w: 'naum', t: `${lead || ''}${p.brand} ${p.name}, ${me().name}님 선반 기준으로 봤어요.`, card: buyCard(r).replace(/\n\s*/g, '') };
+}
+act('buypick', a => { const p = D.prodById[a.dataset.id]; if (p) { pushChat({ w: 'me', t: `${p.name} 맞아요` }); setTimeout(() => pushChat(buyReply(p)), 400); } });
+act('buynone', () => { pushChat({ w: 'me', t: '목록에 없어요' }); setTimeout(() => pushChat({ w: 'naum', t: '아직 다움 DB에 없는 제품일 수 있어요. 제품명이나 뒷면 전성분을 적어 보내주면 성분으로 바로 읽어드릴게요.' }), 400); });
+
+/* 사진 읽기: 브라우저 안 OCR(Tesseract.js) → DB 제품 매칭 → 후보 확인 */
+const OCR = { lib: null, worker: null };
+function loadTess() {
+  return OCR.lib || (OCR.lib = new Promise((res, rej) => {
+    if (window.Tesseract) return res(window.Tesseract);
+    const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    sc.onload = () => res(window.Tesseract); sc.onerror = () => { OCR.lib = null; rej(new Error('ocr-load')); }; document.head.appendChild(sc);
+  }));
+}
+function warmOCR() {
+  return OCR.worker || (OCR.worker = loadTess().then(T => T.createWorker(['kor', 'eng'], 1, { langPath: location.origin + '/vendor/tessdata', gzip: false })).catch(e => { OCR.worker = null; throw e; }));
+}
+function shrink(file, max = 1600) {
+  return new Promise((res, rej) => { const im = new Image(); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(im.src); res(c.toDataURL('image/jpeg', .9)); }; im.onerror = rej; im.src = URL.createObjectURL(file); });
+}
+const BRAND_EN = { '에스트라': 'aestura', '라네즈': 'laneige', '이니스프리': 'innisfree', '설화수': 'sulwhasoo', '헤라': 'hera', '아이오페': 'iope', '일리윤': 'illiyoon', '빌리프': 'belif', '피지오겔': 'physiogel', '아누아': 'anua', '토리든': 'torriden', '넘버즈인': 'numbuzin', '클리오': 'clio', '더샘': 'thesaem', '메디힐': 'mediheal', '셀리맥스': 'celimax', '라로슈포제': 'laroche', '바이오더마': 'bioderma', '닥터엘시아': 'drelsia', '메디큐브': 'medicube', '코스알엑스': 'cosrx', '달바': 'dalba', '제로이드': 'zeroid', '리얼베리어': 'realbarrier', '더마팩토리': 'dermafactory', '스킨1004': 'skin1004', '라운드랩': 'roundlab', '조선미녀': 'beautyofjoseon', '마녀공장': 'manyo', '닥터지': 'drg', '퓨리토서울': 'purito', 'CNP': 'cnp', 'VT': 'vtcosmetics' };
+function matchText(txt) {
+  const n = s => String(s).toLowerCase().replace(/[^0-9a-z가-힣]/g, '');
+  const T = n(txt); if (T.length < 2) return [];
+  const bg = s => { const o = new Set(); for (let i = 0; i < s.length - 1; i++) o.add(s.slice(i, i + 2)); return o; };
+  const TB = bg(T), frac = s => { const b = bg(n(s)); if (!b.size) return 0; let h = 0; b.forEach(x => TB.has(x) && h++); return h / b.size; };
+  return D.prod.map(p => { const be = BRAND_EN[p.brand]; const brand = Math.max(frac(p.brand), be && T.includes(be.slice(0, 5)) ? 1 : 0, be ? frac(be) : 0); const name = frac(p.name); return { p, s: name * .72 + brand * .28, name, brand }; })
+    .sort((a, b) => b.s - a.s);
+}
+function matchIngredients(txt) {
+  const parsed = parseIngredients(txt.replace(/\n/g, ','));
+  if (parsed.ids.length < 6) return null;
+  const set = new Set(parsed.ids);
+  const best = D.prod.map(p => { const ps = new Set(p.ing); let h = 0; set.forEach(x => ps.has(x) && h++); return { p, j: h / (set.size + ps.size - h) }; }).sort((a, b) => b.j - a.j)[0];
+  return { ids: parsed.ids, best };
+}
+async function photoAsk(file) {
+  let url; try { url = await shrink(file); } catch (e) { pushChat({ w: 'naum', t: '사진을 열지 못했어요. 다른 사진으로 다시 올려줄래요?' }); return; }
+  pushChat({ w: 'me', img: url });
+  const log = $('#chatlog'); log && log.insertAdjacentHTML('beforeend', `<div class="msg naum" id="ocrwait"><span class="orb" style="width:30px;height:30px"></span><div class="bub"><span class="reading">사진 속 글자를 읽고 있어요</span></div></div>`); scrollChat();
+  const done = () => { const w = $('#ocrwait'); w && w.remove(); };
+  let text = '';
+  try {
+    const w = await Promise.race([warmOCR(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 25000))]);
+    const r = await Promise.race([w.recognize(url), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 30000))]);
+    text = (r && r.data && r.data.text) || '';
+  } catch (e) { done(); pushChat({ w: 'naum', t: '지금은 사진 속 글자를 읽지 못했어요(인터넷 연결을 확인해 주세요). 제품명을 적어 보내주면 바로 선반 기준으로 봐드릴게요.' }); return; }
+  done();
+  const ing = matchIngredients(text);
+  if (ing && ing.best && ing.best.j >= .45) { pushChat(buyReply(ing.best.p, '뒷면 전성분을 읽어보니 ')); return; }
+  if (ing) { const a = analyze(ing.ids, myCode()); pushChat({ w: 'naum', t: `전성분 ${ing.ids.length}개를 읽었어요. 다움 DB에 없는 제품이라 성분으로만 봤어요.`, card: verdictCard('사진 속 제품', a) }); return; }
+  const m = matchText(text), top = m[0];
+  if (top && top.s >= .5 && top.name >= .45 && (!m[1] || top.s - m[1].s >= .08)) { pushChat(buyReply(top.p, '사진 속 제품은 ')); return; }
+  const cands = m.filter(x => x.s >= .2).slice(0, 3);
+  if (!cands.length) { pushChat({ w: 'naum', t: '사진에서 제품명을 찾지 못했어요. 앞면 제품명이 크게 나오게 다시 찍어주거나, 제품명을 적어 보내줄래요?' }); return; }
+  pushChat({ w: 'naum', t: '사진 속 글자로 보면 이 중 하나 같아요. 어떤 제품이에요?', card: `<div class="cands">${cands.map(x => `<button class="cand" data-act="buypick" data-id="${x.p.id}">${bottle(x.p.cat, x.p.texture, x.p.id)}<span><small>${esc(x.p.brand)}</small><b>${esc(x.p.name)}</b></span></button>`).join('')}<button class="cand none" data-act="buynone">목록에 없어요</button></div>` });
+}
 function findProduct(q) {
   const n = s => s.replace(/\s/g, '').toLowerCase(); const qq = n(q);
   return D.prod.filter(p => qq.includes(n(p.tag)) || qq.includes(n(p.name)) || (n(p.name).length > 4 && qq.includes(n(p.name).slice(0, 5))))
@@ -287,7 +391,8 @@ function naumReply(q) {
     return { w: 'naum', t: `성분 ${parsed.ids.length}개를 읽었어요${parsed.unknown.length ? ` (못 읽은 이름 ${parsed.unknown.length}개는 DB 확장 후 반영돼요)` : ''}. ${a.score >= 75 ? '잘 맞을 가능성이 높아요.' : a.score >= 55 ? '무난하지만 주의 성분을 확인해요.' : '지금 피부엔 권하지 않아요.'}`, card: verdictCard('붙여넣은 전성분', a) };
   }
   const p = findProduct(q);
-  if (p) {
+  if (p) return buyReply(p);
+  if (false) {
     const a = analyze(p.ing, code, { prod: p });
     let t = `${p.brand} ${p.name}, ${code} 기준으로 봤어요. `;
     if (a.personal.length) t += `서랍 속 안 맞았던 제품과 같은 의심 성분(${a.personal.map(x => x.ko.split('(')[0]).join(', ')})이 있어요. 쓴다면 귀 뒤에 2~3일 패치 테스트부터 해요.`;
