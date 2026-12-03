@@ -8,7 +8,7 @@ function ptChapter(L, phrase, ko, dark) {
   return `<section class="pt-chap rv${dark ? ' dark' : ''}"><div class="dw">${'DAWM'.split('').map(c => c === L ? `<span class="tg">${c}</span><span class="rest">${esc(phrase.slice(1))}</span>` : `<span class="ot">${c}</span>`).join('')}</div><p class="ko">${esc(ko)}</p></section>`;
 }
 
-route('partners', v => {
+function ptPage(v, lite) {
   const sc = (id, c) => D.prodById[id] ? productScore(D.prodById[id], c) : null;
   const ex = 'estra-atobarrier-cream', exs = PT_CODES.map(c => [c, sc(ex, c)]).filter(x => x[1] != null).sort((a, b) => b[1] - a[1]);
   const hi = exs[0] || ['DSPW', 98], lo = exs[exs.length - 1] || ['ORNT', 72];
@@ -32,41 +32,52 @@ route('partners', v => {
   </section>
 
   ${ptChapter('D', 'DIFFERENT SKIN, DIFFERENT ANSWER', '피부가 다르면, 답도 달라야 한다')}
-  <section class="pt-sec rv pt-q"><div class="eb">QUESTION</div><h2>가장 어려운 질문은 여전히 하나다</h2>
+  <section data-lite class="pt-sec rv pt-q"><div class="eb">QUESTION</div>
+    <p class="qline"><span class="typed" data-text="“그래서, 내 피부엔 뭐가 맞지?”"></span></p>
+    <div class="tags"><i>건성</i><i>지성</i><i>복합성</i></div>
+    <div class="axes4">${ax.map(a => `<span>${esc(a.n)}</span>`).join('')}</div>
+    <p class="hint">피부도 MBTI처럼, 네 가지 축으로 읽어야 한다</p>
+    <div class="stats sm"><div><b data-count="58.4" data-dec="1">0</b><small>%</small><span>상세페이지 탐색 시간 중 리뷰 확인 비중</span></div><div><b data-count="9">0</b><small>/10</small><span>상세페이지가 잘 이해되지 않는다</span></div><div><b data-count="71.8" data-dec="1">0</b><small>%</small><span>‘시술 같은 효과’ 문구를 과장으로 인식</span></div></div>
+    <p class="body">소비자는 나에게 맞는 답을 모르고, 브랜드는 그 소비자가 누구인지 모른다. <b>다움은 이 사이를 잇는다.</b></p>
+    <p class="src">출처: 다움 자체 화장품 쇼핑 앱 UX 리서치(20대 여성 10명) 및 자체 소비자 설문(110명)</p></section>
+  <section data-full class="pt-sec rv pt-q"><div class="eb">QUESTION</div><h2>가장 어려운 질문은 여전히 하나다</h2>
     <p class="qline"><span class="typed" data-text="“그래서, 내 피부엔 뭐가 맞지?”"></span></p>
     <div class="tags"><i>건성</i><i>지성</i><i>복합성</i></div>
     <div class="axes4">${ax.map(a => `<span>${esc(a.n)}</span>`).join('')}</div>
     <p class="hint">피부도 MBTI처럼, 네 가지 축으로 읽어야 한다</p>
     <p class="body">스킨케어 정보는 넘쳐나지만, 소비자에게 남는 질문은 결국 하나다. 건성, 지성, 복합성 같은 한 가지 구분만으로는 각자의 피부 고민을 설명하기 어렵다.</p></section>
-  <section class="pt-sec rv"><div class="eb">FINDING</div><h2>소비자는 ‘나와 같은 피부’부터 찾는다</h2>
+  <section data-full class="pt-sec rv"><div class="eb">FINDING</div><h2>소비자는 ‘나와 같은 피부’부터 찾는다</h2>
     <div class="stats"><div><b data-count="58.4" data-dec="1">0</b><small>%</small><span>상세페이지 탐색 시간 중<br>리뷰 확인 비중</span></div><div><b data-count="9">0</b><small>/10</small><span>상세페이지가<br>잘 이해되지 않는다</span></div><div><b data-count="71.8" data-dec="1">0</b><small>%</small><span>‘시술 같은 효과’ 문구를<br>과장으로 인식</span></div></div>
     <p class="src">출처: 다움 자체 화장품 쇼핑 앱 UX 리서치(20대 여성 10명, 실제 앱 탐색 관찰) 및 자체 소비자 설문(110명)</p></section>
-  <section class="pt-sec rv pt-gap"><div class="eb">GAP</div><h2>소비자는 답을 모르고,<br>브랜드는 고객을 모른다</h2>
+  <section data-full class="pt-sec rv pt-gap"><div class="eb">GAP</div><h2>소비자는 답을 모르고,<br>브랜드는 고객을 모른다</h2>
     <div class="gapv"><div class="side l"><small>소비자</small><b>나에게 맞는 답</b></div><div class="mid"><i></i><span>연결이 없다</span></div><div class="side r"><small>브랜드</small><b>누가 우리 고객인지</b></div></div>
     <p class="body">소비자는 나에게 맞는 답을 찾지 못하고, 브랜드는 그 소비자가 누구인지 모른 채 모두에게 같은 광고를 보낸다. <b>다움은 이 사이를 잇는다.</b></p></section>
 
   ${ptChapter('A', 'ALL ABOUT DAWM', '다움을 소개합니다')}
-  <section class="pt-sec rv pt-intro"><svg class="pt-logo sm" viewBox="${PT_LOGO.vb}" aria-hidden="true"><path d="${PT_LOGO.d}"/></svg>
+  <section data-full class="pt-sec rv pt-intro"><svg class="pt-logo sm" viewBox="${PT_LOGO.vb}" aria-hidden="true"><path d="${PT_LOGO.d}"/></svg>
     <div><div class="eb">WHAT IS DAWM</div><h2>다움, 나다운 피부의 기준</h2><p class="body">지문처럼 사람마다 다른 피부를 하나의 기준으로 정리하고, 그 기준으로 모든 제품을 다시 읽어주는 플랫폼이다.</p></div></section>
   <section class="pt-sec rv pt-code"><div class="eb">SKIN CODE</div><h2>16가지 피부의 언어, 스킨코드</h2>
     <div class="codev"><div class="axes">${ax.map((a, k) => `<div class="ax" data-k="${k}"><small>${esc(a.n)}</small><span class="pole on"><em>${a.hi}</em>${esc(a.hiN)}</span><span class="pole"><em>${a.lo}</em>${esc(a.loN)}</span></div>`).join('')}</div>
       <div class="res"><div class="codebox">${'OSPW'.split('').map(c => `<span>${c}</span>`).join('')}</div><b class="nm">${esc(name('OSPW'))}</b><small>16가지 중 하나</small></div></div>
     <p class="body">네 가지 질문으로 피부를 읽는다. 축마다 한쪽 글자가 정해지고, 네 글자가 모이면 그 사람만의 스킨코드가 된다. 코드마다 ‘${esc(name('OSPW'))}’처럼 이름이 붙는다.</p>
     <p class="src">피부과에서 쓰는 피부 유형 분류(바우만 피부 타입)를 다움 방식으로 재구성</p></section>
-  <section class="pt-steps"><div class="stick"><div class="pt-sec"><div class="eb">HOW IT WORKS</div><h2>진단, 기록, 해석, 큐레이션</h2>
+  <section data-full class="pt-steps"><div class="stick"><div class="pt-sec"><div class="eb">HOW IT WORKS</div><h2>진단, 기록, 해석, 큐레이션</h2>
     <div class="stepv"><ol>${[['진단', '16문항으로 나의 스킨코드를 찾는다'], ['기록', '쓴 제품과 맞지 않았던 경험을 남긴다'], ['해석', '성분과 그 관계로 이유를 설명한다'], ['큐레이션', '내 피부 기준의 점수로 제품을 다시 보여준다']].map(([t, d], i) => `<li data-i="${i}"><b>${t}</b><span>${d}</span></li>`).join('')}</ol>
     <div class="phone">${[['스킨코드', 'OSPW', name('OSPW')], ['내 기록', '맞음 · 안 맞음', '트러블 난 성분까지'], ['성분 해석', '네트워크', '성분을 관계로 읽기'], ['내 피부 점수', String(adPass), '같은 제품도 사람마다']].map(([a, b, c], i) => `<div class="scr" data-i="${i}"><small>${a}</small><b>${esc(b)}</b><span>${esc(c)}</span></div>`).join('')}</div></div></div></div></section>
   <section class="pt-sec rv pt-score"><div class="eb">PERSONAL SCORE</div><h2>같은 크림, ${hi[1]}점과 ${lo[1]}점</h2>
     <div class="duo"><div class="pd"><small>A사</small><b>장벽 크림</b></div><div class="sc"><small>${hi[0]}</small><b data-count="${hi[1]}">0</b></div><div class="sc lo"><small>${lo[0]}</small><b data-count="${lo[1]}">0</b></div></div>
     <p class="body">다움의 점수는 별점이 아니다. 내 스킨코드와 기록을 기준으로 계산한 ‘나에게 맞는 정도’다.</p><p class="src">실제 다움 DB 제품의 점수, 브랜드와 제품명은 가명</p></section>
-  <section class="pt-sec rv pt-film"><div class="eb">FILM</div><h2>다움이 그리는 장면</h2>
+  <section data-full class="pt-sec rv pt-film"><div class="eb">FILM</div><h2>다움이 그리는 장면</h2>
     <div class="films">${[['media/dawm-ai-film.mp4', 'media/poster-film.jpg', 'AI 영화 · 답을 찾는 밤', '광고 속에서 길을 잃은 한 사람이 나만의 답을 만나기까지'], ['media/dawm-motion-graphic.mp4', 'media/poster-motion.jpg', '모션그래픽 · 나에게 꼭 맞는 뷰티의 답', '스킨코드 진단부터 큐레이션까지, 서비스 콘셉트']].map(([s, p, t, d]) => `<button class="fcard" type="button" data-src="${s}"><video muted loop playsinline preload="none" poster="${p}" src="${s}"></video><span class="play">▶</span><b>${t}</b><small>${d}</small></button>`).join('')}</div></section>
 
   <div class="pt-w">
   ${ptChapter('W', 'WHY WITH DAWM', '브랜드가 다움과 함께해야 하는 이유', true)}
-  <section class="pt-sec rv"><div class="eb">STRENGTH</div><h2>다움의 고객은 자기 피부를 알고 온다</h2>
+  <section data-full class="pt-sec rv"><div class="eb">STRENGTH</div><h2>다움의 고객은 자기 피부를 알고 온다</h2>
     <div class="cards3">${[['01', '스킨코드로 고객을 이해한다', '16가지 코드로 나뉜 고객이 스스로 진단하고 들어온다'], ['02', '성분을 관계로 해석한다', '왜 맞는지, 왜 안 맞는지 이유까지 설명한다'], ['03', '같은 코드끼리 기록을 쌓는다', '코드별 방에서 실제 사용 경험이 모인다']].map(([n, t, d]) => `<div class="c3"><small>${n}</small><b>${t}</b><span>${d}</span></div>`).join('')}</div></section>
-  <section class="pt-hz"><div class="stick"><div class="pt-sec"><div class="eb">PARTNER PROGRAM</div><h2>다움과 함께하는 네 가지 방법</h2></div>
+  <section data-lite class="pt-sec rv"><div class="eb">PARTNER PROGRAM</div><h2>다움과 함께하는 네 가지 방법</h2>
+    <div class="pgrid">${[['맞춤 노출 광고', '스킨코드 기준 점수를 넘은 제품만 노출', '성과형'], ['코드 시딩', '맞는 코드 고객에게만 체험 제품 연결', '캠페인'], ['다움 리포트', '코드별 관심·트러블 성분 익명 집계', '월 구독'], ['함께 만드는 제품', '코드 방 고객과 콘셉트부터 공동 기획', '프로젝트']].map(([t, d, m], i) => `<div class="pg"><small>0${i + 1}</small><b>${t}</b><span>${d}</span><em>${m}</em></div>`).join('')}</div>
+    <p class="src">고객은 무료, 구매로 이어지면 제휴 판매 수수료</p></section>
+  <section data-full class="pt-hz"><div class="stick"><div class="pt-sec"><div class="eb">PARTNER PROGRAM</div><h2>다움과 함께하는 네 가지 방법</h2></div>
     <div class="track">${[['맞춤 노출 광고', '그 고객의 스킨코드 기준 점수를 넘은 제품만 노출한다', '성과에 따라 비용(클릭, 구매)'], ['코드 시딩', '신제품에 맞는 스킨코드 고객에게 체험 제품을 연결한다', '캠페인 단위 비용'], ['다움 리포트', '코드별 관심 성분, 트러블 성분, 탐색 흐름을 익명 집계로 제공한다', '월 구독'], ['함께 만드는 제품', '코드 방 고객과 콘셉트 테스트부터 공동 기획한다', '프로젝트 단위 계약']].map(([t, d, m], i) => `<div class="pc"><small>0${i + 1}</small><b>${t}</b><span>${d}</span><em>${m}</em></div>`).join('')}<div class="pc note"><b>고객은 무료</b><span>구매로 이어지면 제휴 판매 수수료</span></div></div></div></section>
   <section class="pt-sec rv pt-ad"><div class="eb">AD PRINCIPLE</div><h2>광고도 같은 기준을 통과해야 보인다</h2>
     <div class="adv"><div class="ads"><span class="f">광고 A<b>${adFail[0]}점</b></span><span class="pass">광고 B<b>${adPass}점</b></span><span class="f">광고 C<b>${adFail[1]}점</b></span></div><div class="gate">OSPW 기준선 70점</div><div class="why">OSPW 기준 ${adPass}점이라 보여드려요</div></div>
@@ -81,26 +92,33 @@ route('partners', v => {
   </div>
 
   ${ptChapter('M', 'MOVE FORWARD TOGETHER', '다움과 함께 나아갈 길')}
-  <section class="pt-sec rv"><div class="eb">NOW</div><h2>이미 움직이고 있는 다움</h2>
+  <section data-full class="pt-sec rv"><div class="eb">NOW</div><h2>이미 움직이고 있는 다움</h2>
     <div class="nums">${[[D.prod.length, '제품'], [D.ing.length, '성분'], [D.con.length, '성분 개념'], [PT_CODES.length, '스킨코드']].map(([n, t]) => `<div><b data-count="${n}">0</b><span>${t}</span></div>`).join('')}</div>
     <p class="body">사용성 테스트 결과를 반영해 진단 흐름과 성분사전을 개선했고, 지금도 데이터를 넓혀가고 있다.</p></section>
   <section class="pt-sec rv pt-road"><div class="eb">ROADMAP</div><h2>다움이 나아갈 길</h2>
-    <div class="road"><div class="line"><i></i></div>${[['2026 Q4', '서비스 배포', true], ['2027 상반기', '루틴 충돌 검사, 대체품 찾기, 브랜드 대시보드'], ['2027 하반기', '코드 시딩, 다움 리포트'], ['이후', '피부 기록 기반 공동 개발']].map(([t, d, now], i) => `<div class="ms${now ? ' now' : ''}" style="--i:${i}"><b>${t}</b><span>${d}</span></div>`).join('')}</div></section>
-  <section class="pt-sec rv pt-scen"><div class="eb">SCENARIO</div><h2>이렇게 함께할 수 있다</h2>
+    <div class="road"><div class="line"><i></i></div>${[['2026 Q4', '서비스 배포', true], ['2027 상반기', '루틴 충돌 검사, 대체품 찾기, 브랜드 대시보드'], ['2027 하반기', '코드 시딩, 다움 리포트'], ['이후', '초개인화 맞춤형 화장품']].map(([t, d, now], i) => `<div class="ms${now ? ' now' : ''}" style="--i:${i}"><b>${t}</b><span>${d}</span></div>`).join('')}</div>
+    <a class="pt-next" href="#partners-vision"><small>NEXT DAWM</small><b>기록이 쌓이면, 나만의 화장품이 된다</b><span>초개인화 맞춤형 화장품 보기 →</span></a>
+    ${lite ? `<div class="nums sm" style="margin-top:40px">${[[D.prod.length, '제품'], [D.ing.length, '성분'], [D.con.length, '성분 개념'], [PT_CODES.length, '스킨코드']].map(([n, t]) => `<div><b data-count="${n}">0</b><span>${t}</span></div>`).join('')}</div>` : ''}</section>
+  <section data-full class="pt-sec rv pt-scen"><div class="eb">SCENARIO</div><h2>이렇게 함께할 수 있다</h2>
     <div class="scen"><div class="st" data-i="0"><small>01 코드 선택</small><div class="cpick">${['DSPW', 'DSNW', 'ORNT', 'OSPW'].map((c, i) => `<span class="${i < 2 ? 'pick' : ''}">${c}</span>`).join('')}</div><p>대시보드에서 점수가 높은 코드를 고른다</p></div>
       <div class="st" data-i="1"><small>02 코드 시딩</small><div class="seed"><b class="box">신제품</b><span>DSPW</span><span>DSPW</span><span>DSNW</span></div><p>그 코드 고객에게만 체험 제품이 간다</p></div>
       <div class="st" data-i="2"><small>03 후기 → 노출</small><div class="room"><span>DSPW 방 · 촉촉하고 자극 없어요</span><span>DSNW 방 · 겨울에 딱</span><em>DSPW 기준 점수를 넘어 노출</em></div><p>같은 코드 방에 후기가 쌓이고, 맞춤 노출 광고로 넓힌다</p></div></div>
     <p class="src">실제 사례가 아닌 시나리오</p></section>
-  <section class="pt-sec rv"><div class="eb">PLAN</div><h2>브랜드 규모에 맞춰 시작한다</h2>
+  <section data-full class="pt-sec rv"><div class="eb">PLAN</div><h2>브랜드 규모에 맞춰 시작한다</h2>
     <div class="plans">${[['베이직', '다움 리포트', '월 구독 · 예시'], ['프로', '다움 리포트, 브랜드 대시보드, 맞춤 노출 광고', '월 구독 + 광고 성과 비용 · 예시'], ['엔터프라이즈', '코드 시딩, 함께 만드는 제품', '맞춤 견적']].map(([t, d, p], i) => `<div class="pl${i === 1 ? ' pro' : ''}"><b>${t}</b><span>${d}</span><em>${p}</em></div>`).join('')}</div></section>
   <section class="pt-sec rv pt-contact" id="pt-contact"><div class="eb">CONTACT</div><h2>당신의 고객을, 더 정확하게</h2>
+    ${lite ? `<div class="plans sm">${[['베이직', '다움 리포트'], ['프로', '리포트 + 대시보드 + 맞춤 노출 광고'], ['엔터프라이즈', '코드 시딩 + 함께 만드는 제품']].map(([t, d], i) => `<div class="pl${i === 1 ? ' pro' : ''}"><b>${t}</b><span>${d}</span></div>`).join('')}</div><p class="src" style="margin:-6px 0 22px">요금은 예시</p>` : ''}
     <form class="pform" onsubmit="return false"><input placeholder="회사명" required><input placeholder="담당자 이름" required><input placeholder="연락처 또는 이메일" required>
       <div class="chk">${['맞춤 노출 광고', '코드 시딩', '다움 리포트', '함께 만드는 제품'].map(t => `<label><input type="checkbox"> ${t}</label>`).join('')}</div>
       <textarea placeholder="문의 내용" rows="3"></textarea><button class="pt-btn" type="submit">다움과 함께하기</button></form>
     <p class="src">발표용 프로토타입이라 실제로 전송되지는 않아요.</p></section>
   </div>`;
+  v.querySelectorAll(lite ? '[data-full]' : '[data-lite]').forEach(n => n.remove());
+  if (lite) v.querySelector('.pt').classList.add('lite');
   ptInit(v);
-});
+}
+route('partners', v => ptPage(v, false));
+route('partners-lite', v => ptPage(v, true));
 
 function ptInit(v) {
   const root = v.querySelector('.pt'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -133,7 +151,7 @@ function ptInit(v) {
     const close = () => m.remove(); m.onclick = e => { if (e.target === m || e.target.tagName === 'BUTTON') close(); };
     document.body.appendChild(m);
   });
-  root.querySelector('.pform').addEventListener('submit', e => { e.preventDefault(); if (!e.target.checkValidity()) return; toast('문의가 접수됐어요(발표용 예시라 실제 전송은 없어요)'); e.target.reset(); });
+  const pf = root.querySelector('.pform'); if (pf) pf.addEventListener('submit', e => { e.preventDefault(); if (!e.target.checkValidity()) return; toast('문의가 접수됐어요(발표용 예시라 실제 전송은 없어요)'); e.target.reset(); });
   if (reduce) root.querySelectorAll('.rv').forEach(s => s.classList.add('in'));
 }
 
@@ -152,3 +170,40 @@ function ptCode(sec, reduce) {
     });
   }, 300 + axes.length * 380 + 250);
 }
+
+/* ================= NEXT DAWM — 초개인화 맞춤형 화장품 (비전) ================= */
+route('partners-vision', v => {
+  const code = 'DRNT', nm = (D.sc.names || {})[code] || '';
+  v.innerHTML = `<div class="pt pv">
+  <section class="pt-hero pv-hero">
+    <svg class="pt-logo" viewBox="${PT_LOGO.vb}" aria-hidden="true"><path d="${PT_LOGO.d}"/></svg>
+    <div class="eb">NEXT DAWM · 초개인화 맞춤형 화장품</div>
+    <h1 class="mask"><span>기록이 쌓이면, 나만의 화장품이 된다</span></h1>
+    <p class="lead">다움에 쌓인 스킨코드와 피부 기록으로, 한 사람을 위한 포뮬러를 설계한다.</p>
+    <div class="cta"><a class="pt-btn" href="#partners">← 다움 파트너스로</a></div>
+  </section>
+
+  <section class="pt-sec rv pv-build"><div class="eb">FROM RECORD TO FORMULA</div><h2>추천의 다음은, 설계다</h2>
+    <div class="pvb"><div class="rec">${[['스킨코드', `${code} · ${nm}`], ['잘 맞았던 제품', '3개 · 세라마이드 크림 계열'], ['안 맞았던 제품', '1개 · 향료가 든 젤 크림'], ['취향', '쫀쫀한 제형 · 무향'], ['피부 상태', '겨울 당김 기록 9일']].map(([a, b], i) => `<div style="--i:${i}"><small>${a}</small><b>${b}</b></div>`).join('')}</div>
+      <div class="arrow"><i></i></div>
+      <div class="formula"><div class="fh"><small>MY FORMULA · 예시</small><b>${code} 겨울 장벽 크림</b></div>
+        ${[['꼭 넣을 성분', '세라마이드NP · 판테놀 · 히알루론산'], ['뺄 성분', '향료 · 에탄올'], ['제형', '쫀쫀한 크림'], ['향', '무향']].map(([a, b], i) => `<div class="fl" style="--i:${i}"><small>${a}</small><b>${b}</b></div>`).join('')}</div></div>
+    <p class="body">지금의 다움은 이미 있는 제품 중에서 가장 맞는 답을 찾는다. 다음 다움은 기록을 바탕으로, 아직 없는 답을 만든다.</p><p class="src">화면 속 기록과 포뮬러는 예시</p></section>
+
+  <section class="pt-sec rv"><div class="eb">HOW IT WORKS</div><h2>다움이 설계하고, 파트너가 만든다</h2>
+    <div class="pvsteps">${[['01', '설계', '스킨코드, 맞았던 제품과 안 맞았던 제품, 취향과 피부 상태 기록으로 다움이 포뮬러를 설계한다'], ['02', '조제', '파트너 브랜드의 베이스에 맞춤 원료를 더해, 맞춤형화장품 조제관리사가 혼합한다'], ['03', '순환', '사용 후 기록이 다시 쌓이고, 다음 포뮬러는 더 정확해진다']].map(([n, t, d]) => `<div class="c3"><small>${n}</small><b>${t}</b><span>${d}</span></div>`).join('')}</div></section>
+
+  <section class="pt-sec rv"><div class="eb">WHY NOW</div><h2>제도는 열렸고, 남은 건 ‘무엇을 섞을지’다</h2>
+    <div class="stats"><div><b data-count="2020">0</b><small>.3</small><span>국내 맞춤형 화장품<br>제도 본격 시행</span></div><div><b data-count="223">0</b><small>곳</small><span>맞춤형 화장품 판매업소<br>(휴업 포함, 2026년 10월 보도)</span></div><div><b>1:N</b><span>조제관리사 1명이 여러 매장을<br>관리하도록 규제 완화 추진</span></div></div>
+    <p class="body">제도는 이미 있지만 시장은 아직 작다. 매장에서 한 번 측정하는 방식으로는 한 사람의 피부를 오래 알 수 없기 때문이다. <b>다움에는 그 사람이 무엇에 맞고 무엇에 맞지 않았는지가 이미 쌓여 있다.</b></p>
+    <p class="src">출처: 식품의약품안전처, 이코노미스트(2026.10)</p></section>
+
+  <section class="pt-sec rv"><div class="eb">상생구조</div><h2>브랜드는 만들고, 다움은 설계한다</h2>
+    <div class="pvduo"><div><small>브랜드</small><b>제조력과 원료</b><span>검증된 베이스와 원료를 공급하고, 맞춤 라인을 새 매출로 만든다</span></div><div class="plus">+</div><div><small>다움</small><b>고객과 설계</b><span>코드별 고객과 기록을 바탕으로 포뮬러를 설계하고, 맞는 고객에게 연결한다</span></div></div>
+    <p class="body">고객은 정기 구독으로 나만의 화장품을 받고, 기록이 쌓일수록 포뮬러가 다듬어진다. 브랜드와 다움, 고객이 함께 자라는 구조다.</p></section>
+
+  <section class="pt-sec rv pv-cta"><h2>함께 만들 브랜드를 찾습니다</h2>
+    <div class="cta"><a class="pt-btn" href="#partners">다움 파트너스 보기</a></div></section>
+  </div>`;
+  ptInit(v);
+});
