@@ -117,8 +117,9 @@ function ptPage(v, lite) {
   if (lite) v.querySelector('.pt').classList.add('lite');
   ptInit(v);
 }
-route('partners', v => ptPage(v, false));
+route('partners', v => ptPage(v, true));
 route('partners-lite', v => ptPage(v, true));
+route('partners-full', v => ptPage(v, false));
 
 function ptInit(v) {
   const root = v.querySelector('.pt'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
