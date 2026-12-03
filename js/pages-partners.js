@@ -25,7 +25,7 @@ function ptPage(v, lite) {
   <section class="pt-hero">
     <svg class="pt-logo" viewBox="${PT_LOGO.vb}" aria-hidden="true"><path d="${PT_LOGO.d}"/></svg>
     <div class="eb">DAWM PARTNERS</div>
-    <h1 class="mask"><span>백 명은 백 개의 아름다움</span></h1>
+    <h1 class="mask"><span>나다운 아름다움</span></h1>
     <p class="lead">다움은 한 사람의 피부를 기억하고, 그 피부에 맞는 답을 찾는 뷰티 큐레이션 플랫폼이다.</p>
     <div class="cta"><a class="pt-btn" href="#pt-contact">다움과 함께하기</a><a class="pt-btn ghost" href="#films">브랜드 필름 보기 ▶</a></div>
     <div class="scrollhint">SCROLL</div>
@@ -120,6 +120,7 @@ function ptPage(v, lite) {
 route('partners', v => ptPage(v, true));
 route('partners-lite', v => ptPage(v, true));
 route('partners-full', v => ptPage(v, false));
+route('partners-biz', v => { ptPage(v, true); const pt = v.querySelector('.pt'), w = pt.querySelector('.pt-w'); while (pt.firstElementChild && pt.firstElementChild !== w) pt.firstElementChild.remove(); });
 
 function ptInit(v) {
   const root = v.querySelector('.pt'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;

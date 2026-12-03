@@ -138,6 +138,7 @@ function notifications() {
 /* ---------- popups ---------- */
 function maybePopups(r) {
   $$('.popup').forEach(p => p.remove());
+  if (typeof NS !== 'undefined' && NS) return;   // 발표용 화면에서는 팝업 생략
   const seen = st().seen;
   if (r === 'home' && !myCode() && !seen.diag) {
     setTimeout(() => {

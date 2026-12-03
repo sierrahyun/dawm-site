@@ -1,6 +1,8 @@
 /* 다움 DAWM — core: data, store, router, matching engine, helpers */
 const D = { ing: [], prod: [], sc: null, com: null, con: [], conById: {}, ingById: {}, prodById: {}, prodByTag: {}, ingByInci: {} };
-const KEY = 'dawm.v1';
+const QS = new URLSearchParams(location.search);
+const NS = (QS.get('ns') || '').replace(/[^a-z0-9]/g, '');   // 발표용: ?ns=guest(로그아웃) / ?ns=demo(시연 계정)
+const KEY = NS ? 'dawm.v1.' + NS : 'dawm.v1';
 let mem = null; // in-memory fallback when storage is unavailable
 
 const DEFAULT_STATE = () => ({
@@ -51,6 +53,8 @@ const S = {
     catch (e) { this.state = DEFAULT_STATE(); }
     // 연고 교체(아다팔렌 → 아젤리아) 이전 저장분 정리
     this.state.shelf = this.state.shelf.map(s => (s.custom && (s.ing || []).includes('adapalene') && s.name === '여드름 연고') ? DEFAULT_STATE().shelf[4] : s);
+    if (NS === 'guest') this.state.user = null;
+    if (NS === 'demo') { const c = (QS.get('code') || 'DRNT').toUpperCase(); if (!this.state.user || this.state.user.code !== c) this.state.user = { id: 'dawmtest', name: '신현', code: c, answers: null, diagnosedAt: Date.now() }; if (QS.get('fresh')) this.state.chat = []; }
   },
   save() {
     const raw = JSON.stringify(this.state);
