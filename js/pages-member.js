@@ -242,7 +242,7 @@ route('naum', v => {
   if (!myCode()) { go(me() ? 'diagnosis' : 'login'); return; }
   if (!st().chat || !st().chat.length) st().chat = [{ w: 'naum', t: `${me().name}님, 나움이에요. 제품명이나 전성분을 보내주면 ${myCode()} 기준으로 읽어드릴게요. 매장에서 찍은 사진도 올려주세요.` }];
   v.innerHTML = `<div class="chat">
-    <div style="display:flex;gap:12px;align-items:center;padding:10px 0 14px;border-bottom:1px solid var(--line)"><span class="orb" style="width:44px;height:44px"></span><div><b>나움</b><div class="small muted">${esc(me().name)}님의 피부 수호천사 · ${myCode()} 기록 기준</div></div></div>
+    <div style="display:flex;gap:12px;align-items:center;padding:10px 0 14px;border-bottom:1px solid var(--line)"><span class="orb" style="width:44px;height:44px"></span><div style="flex:1"><b>나움</b><div class="small muted">${esc(me().name)}님의 피부 수호천사 · ${myCode()} 기록 기준</div></div><button class="btn sm ghost" data-act="chatclear">대화 지우기</button></div>
     <div id="chatlog">${st().chat.map(msgHTML).join('')}</div>
     <p class="small muted" style="text-align:center;margin-top:20px">나움은 성분 데이터로 안내하는 시연용 도우미예요. 의약품·피부 질환은 피부과 진료가 우선이에요.</p>
   </div>
@@ -265,6 +265,7 @@ function scrollChat() { setTimeout(() => window.scrollTo(0, document.body.scroll
 function pushChat(m) { const C = st().chat; C.push(m); if (C.length > 40) C.splice(0, C.length - 40); if (!m.img) S.save(); const log = $('#chatlog'); if (log) { log.insertAdjacentHTML('beforeend', msgHTML(m)); scrollChat(); } }
 FORMS.chat = (f, fd) => { const q = (fd.get('q') || '').trim(); if (!q) return; $('#chatin').value = ''; sendChat(q); };
 act('chatq', a => sendChat(a.dataset.q));
+act('chatclear', () => { st().chat = []; S.save(); render(); });
 function sendChat(q) { pushChat({ w: 'me', t: q }); setTimeout(() => pushChat(naumReply(q)), 500); }
 function verdictCard(title, a) {
   return `<div class="verdict"><div style="display:flex;gap:12px;align-items:center"><b class="${scClass(a.score)}" style="font-size:30px">${a.score}</b><div><b>${esc(title)}</b><div class="small muted">${myCode()} 다움 점수</div></div></div>
