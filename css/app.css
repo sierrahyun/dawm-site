@@ -591,3 +591,4 @@ table.cmp tr.on td:first-child{box-shadow:inset 3px 0 0 var(--accent2)}
 .pv .pvduo small{color:var(--p);font-weight:800}.pv .pvduo b{font-size:22px}.pv .pvduo span{color:#4b4247;line-height:1.6}.pv .plus{display:flex;align-items:center;justify-content:center;font-size:40px;color:var(--p);font-weight:300}
 .pv .pv-cta{text-align:center}.pv .pv-cta .cta{display:flex;justify-content:center}
 @media(max-width:820px){.pv .pvb{grid-template-columns:1fr}.pv .arrow{width:2px;height:40px;margin:0 auto}.pv .arrow i{transform:scaleY(0);transform-origin:top}.pv .arrow:after{display:none}.pv .pvsteps{grid-template-columns:1fr}.pv .pvduo{grid-template-columns:1fr}.pv .plus{height:30px}}
+.stage.ok{color:#3F7A4C;font-weight:600}

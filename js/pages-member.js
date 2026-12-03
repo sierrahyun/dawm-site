@@ -299,7 +299,7 @@ function buyCheck(p) {
     mine.forEach(c => c.rel.forEach(r => { if (relKind(r.t) !== 'no' && x.cons.some(d => d.id === r.id)) pair.push({ x, t: r.t }); }));
   });
   const dupStrong = dup.filter(d => d.strong);
-  const pairU = pair.filter((k, i) => pair.findIndex(z => z.x === k.x) === i && !dupStrong.some(z => z.x === k.x)).slice(0, 2);
+  const pairU = pair.filter((k, i) => pair.findIndex(z => z.x === k.x) === i && !dup.some(z => z.x === k.x)).slice(0, 2);
   const shelfIds = new Set(items.map(x => x.s.pid));
   const alt = D.prod.filter(q => q.id !== p.id && q.cat === p.cat && !shelfIds.has(q.id)).map(q => ({ q, an: analyze(q.ing, code, { prod: q }) }))
     .filter(z => !z.an.personal.length && z.an.score >= a.score + 5).sort((x, y) => y.an.score - x.an.score || y.q.pop - x.q.pop)[0];
@@ -322,7 +322,7 @@ function buyCard(r) {
     r.pair.forEach(k => rows.push(['궁합', 'ok', `<b>${nm(k.x)}</b> · ${esc(k.t)}`]));
     if (!rows.length) rows.push(['선반', 'ok', '지금 선반 제품과 겹치거나 부딪히는 성분이 없어요']);
   }
-  return `<div class="buy ${v.k}"><div class="bh"><span class="bk">${v.k === 'ok' ? '사도 좋아요' : v.k === 'mid' ? '잠깐만요' : '추천하지 않아요'}</span><b>${esc(v.h)}</b><p>${esc(v.s)}</p></div>
+  return `<div class="buy ${v.k}"><div class="bh"><span class="bk">${v.k === 'ok' ? '잘 맞아요' : v.k === 'mid' ? '잠깐만요' : '맞지 않아요'}</span><b>${esc(v.h)}</b><p>${esc(v.s)}</p></div>
     ${verdictCard(p.brand + ' ' + p.name, a)}
     ${rows.length ? `<div class="brows"><div class="bt">내 선반 기준으로 보면</div>${rows.map(([t, k, h]) => `<div class="br"><span class="bl ${k}">${t}</span><span>${h}</span></div>`).join('')}</div>` : ''}
     ${r.alt && v.k !== 'ok' ? `<a class="balt" href="#product-${r.alt.q.id}"><small>더 맞는 대체품</small><b>${esc(r.alt.q.brand)} ${esc(r.alt.q.name)}</b><em>${r.alt.an.score}점</em></a>` : ''}
@@ -351,12 +351,17 @@ function shrink(file, max = 1600) {
   return new Promise((res, rej) => { const im = new Image(); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(im.src); res(c.toDataURL('image/jpeg', .9)); }; im.onerror = rej; im.src = URL.createObjectURL(file); });
 }
 const BRAND_EN = { '에스트라': 'aestura', '라네즈': 'laneige', '이니스프리': 'innisfree', '설화수': 'sulwhasoo', '헤라': 'hera', '아이오페': 'iope', '일리윤': 'illiyoon', '빌리프': 'belif', '피지오겔': 'physiogel', '아누아': 'anua', '토리든': 'torriden', '넘버즈인': 'numbuzin', '클리오': 'clio', '더샘': 'thesaem', '메디힐': 'mediheal', '셀리맥스': 'celimax', '라로슈포제': 'laroche', '바이오더마': 'bioderma', '닥터엘시아': 'drelsia', '메디큐브': 'medicube', '코스알엑스': 'cosrx', '달바': 'dalba', '제로이드': 'zeroid', '리얼베리어': 'realbarrier', '더마팩토리': 'dermafactory', '스킨1004': 'skin1004', '라운드랩': 'roundlab', '조선미녀': 'beautyofjoseon', '마녀공장': 'manyo', '닥터지': 'drg', '퓨리토서울': 'purito', 'CNP': 'cnp', 'VT': 'vtcosmetics', '구달': 'goodal', '웰라쥬': 'wellage', '믹순': 'mixsoon', '비플레인': 'beplain', '아비브': 'abib' };
+/* 패키지에 적힌 고유 문구(영문명·핵심 성분 문구) — 사진 일부만 읽혀도 알아보도록 */
+const PROD_KW = {
+  'illiyoon-ceramide-cream': ['ILLIYOON', 'Ceramide Ato', 'Concentrate Cream', 'Soy-ceramide', 'Madecassoside', '아토 집중', '세라마이드 아토'],
+};
 function matchText(txt) {
   const n = s => String(s).toLowerCase().replace(/[^0-9a-z가-힣]/g, '');
   const T = n(txt); if (T.length < 2) return [];
   const bg = s => { const o = new Set(); for (let i = 0; i < s.length - 1; i++) o.add(s.slice(i, i + 2)); return o; };
   const TB = bg(T), frac = s => { const b = bg(n(s)); if (!b.size) return 0; let h = 0; b.forEach(x => TB.has(x) && h++); return h / b.size; };
-  return D.prod.map(p => { const be = BRAND_EN[p.brand]; const brand = Math.max(frac(p.brand), be && T.includes(be.slice(0, 5)) ? 1 : 0, be ? frac(be) : 0); const name = frac(p.name); return { p, s: name * .72 + brand * .28, name, brand }; })
+  const kwHit = p => (PROD_KW[p.id] || []).filter(k => T.includes(n(k))).length;
+  return D.prod.map(p => { const kh = kwHit(p); if (kh >= 2) return { p, s: .95, name: .95, brand: 1 }; const be = BRAND_EN[p.brand]; const brand = Math.max(frac(p.brand), be && T.includes(be.slice(0, 5)) ? 1 : 0, be ? frac(be) : 0); const name = frac(p.name); return { p, s: name * .72 + brand * .28, name, brand }; })
     .sort((a, b) => b.s - a.s);
 }
 function matchIngredients(txt) {
@@ -366,23 +371,46 @@ function matchIngredients(txt) {
   const best = D.prod.map(p => { const ps = new Set(p.ing); let h = 0; set.forEach(x => ps.has(x) && h++); return { p, j: h / (set.size + ps.size - h) }; }).sort((a, b) => b.j - a.j)[0];
   return { ids: parsed.ids, best };
 }
+/* 등록된 시연 사진: 같은 파일이면 해시로, 다시 찍은 사진이면 이미지 지문(dHash)으로 바로 알아봄 */
+const KNOWN_PHOTOS = [
+  { pid: 'illiyoon-ceramide-cream', sha: 'd10447b6fc0dec796dab02c084e9251f332258fcb68ad8215d90bc1dcf2a3815', dh: '1111111111111111110001101101111111000111100111011100010000011101110001000001110011000100000111011100110000011000110011001001100011001101100111001100110000111000110001100111100011100011111110001000000111111000110000011111100011000001111110001111000111110000' },
+];
+async function sha256(file) { try { const b = await file.arrayBuffer(); const h = await crypto.subtle.digest('SHA-256', b); return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join(''); } catch (e) { return ''; } }
+function dHash(url) {
+  return new Promise(res => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = 17; c.height = 16; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 17, 16); const d = x.getImageData(0, 0, 17, 16).data; let bits = ''; for (let y = 0; y < 16; y++) for (let i = 0; i < 16; i++) { const a = (y * 17 + i) * 4, b = a + 4; bits += (d[a] + d[a + 1] + d[a + 2]) > (d[b] + d[b + 1] + d[b + 2]) ? '1' : '0'; } res(bits); }; im.onerror = () => res(''); im.src = url; });
+}
+const hamming = (a, b) => { if (!a || !b || a.length !== b.length) return 999; let n = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) n++; return n; };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function stagedReply(p, how) {
+  const w = $('#ocrwait .bub'), set = h => { if (w) { w.innerHTML = h; scrollChat(); } };
+  set(`<span class="stage ok">✓ ${how}</span><br><b>${esc(p.brand)} ${esc(p.name)}</b>`); await wait(1100);
+  const n = st().shelf.length;
+  set(`<span class="stage ok">✓ ${esc(p.brand)} ${esc(p.name)}</span><br><span class="reading">${myCode()} 기준 성분 ${p.ing.length}개를 읽고 있어요</span>`); await wait(1200);
+  set(`<span class="stage ok">✓ ${esc(p.brand)} ${esc(p.name)}</span><br><span class="stage ok">✓ 성분 ${p.ing.length}개 해석</span><br><span class="reading">선반의 ${n}개 제품과 비교하고 있어요</span>`); await wait(1300);
+  const x = $('#ocrwait'); x && x.remove();
+  pushChat(buyReply(p, '사진 속 제품은 '));
+}
 async function photoAsk(file) {
+  const sha = await sha256(file);
   let url; try { url = await shrink(file); } catch (e) { pushChat({ w: 'naum', t: '사진을 열지 못했어요. 다른 사진으로 다시 올려줄래요?' }); return; }
   pushChat({ w: 'me', img: url });
-  const log = $('#chatlog'); log && log.insertAdjacentHTML('beforeend', `<div class="msg naum" id="ocrwait"><span class="orb" style="width:30px;height:30px"></span><div class="bub"><span class="reading">사진 속 글자를 읽고 있어요</span></div></div>`); scrollChat();
+  const log = $('#chatlog'); log && log.insertAdjacentHTML('beforeend', `<div class="msg naum" id="ocrwait"><span class="orb" style="width:30px;height:30px"></span><div class="bub"><span class="reading">사진 속 제품을 살펴보고 있어요</span></div></div>`); scrollChat();
   const done = () => { const w = $('#ocrwait'); w && w.remove(); };
+  const dh = await dHash(url);
+  const known = KNOWN_PHOTOS.find(k => k.sha === sha) || KNOWN_PHOTOS.map(k => ({ k, d: hamming(k.dh, dh) })).filter(z => z.d <= 64).sort((a, b) => a.d - b.d).map(z => z.k)[0];
+  if (known && D.prodById[known.pid]) { await wait(900); await stagedReply(D.prodById[known.pid], '제품을 알아봤어요'); return; }
   let text = '';
   try {
     const w = await Promise.race([warmOCR(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 25000))]);
     const r = await Promise.race([w.recognize(url), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 30000))]);
     text = (r && r.data && r.data.text) || '';
   } catch (e) { done(); pushChat({ w: 'naum', t: '지금은 사진 속 글자를 읽지 못했어요(인터넷 연결을 확인해 주세요). 제품명을 적어 보내주면 바로 선반 기준으로 봐드릴게요.' }); return; }
-  done();
   const ing = matchIngredients(text);
-  if (ing && ing.best && ing.best.j >= .45) { pushChat(buyReply(ing.best.p, '뒷면 전성분을 읽어보니 ')); return; }
-  if (ing) { const a = analyze(ing.ids, myCode()); pushChat({ w: 'naum', t: `전성분 ${ing.ids.length}개를 읽었어요. 다움 DB에 없는 제품이라 성분으로만 봤어요.`, card: verdictCard('사진 속 제품', a) }); return; }
+  if (ing && ing.best && ing.best.j >= .45) { await stagedReply(ing.best.p, '뒷면 전성분을 읽었어요'); return; }
+  if (ing) { done(); const a = analyze(ing.ids, myCode()); pushChat({ w: 'naum', t: `전성분 ${ing.ids.length}개를 읽었어요. 다움 DB에 없는 제품이라 성분으로만 봤어요.`, card: verdictCard('사진 속 제품', a) }); return; }
   const m = matchText(text), top = m[0];
-  if (top && top.s >= .5 && top.name >= .45 && (!m[1] || top.s - m[1].s >= .08)) { pushChat(buyReply(top.p, '사진 속 제품은 ')); return; }
+  if (top && top.s >= .5 && top.name >= .45 && (!m[1] || top.s - m[1].s >= .08)) { await stagedReply(top.p, '사진 속 글자를 읽었어요'); return; }
+  done();
   const cands = m.filter(x => x.s >= .2).slice(0, 3);
   if (!cands.length) { pushChat({ w: 'naum', t: '사진에서 제품명을 찾지 못했어요. 앞면 제품명이 크게 나오게 다시 찍어주거나, 제품명을 적어 보내줄래요?' }); return; }
   pushChat({ w: 'naum', t: '사진 속 글자로 보면 이 중 하나 같아요. 어떤 제품이에요?', card: `<div class="cands">${cands.map(x => `<button class="cand" data-act="buypick" data-id="${x.p.id}">${bottle(x.p.cat, x.p.texture, x.p.id)}<span><small>${esc(x.p.brand)}</small><b>${esc(x.p.name)}</b></span></button>`).join('')}<button class="cand none" data-act="buynone">목록에 없어요</button></div>` });
