@@ -353,6 +353,7 @@ function shrink(file, max = 1600) {
 const BRAND_EN = { '에스트라': 'aestura', '라네즈': 'laneige', '이니스프리': 'innisfree', '설화수': 'sulwhasoo', '헤라': 'hera', '아이오페': 'iope', '일리윤': 'illiyoon', '빌리프': 'belif', '피지오겔': 'physiogel', '아누아': 'anua', '토리든': 'torriden', '넘버즈인': 'numbuzin', '클리오': 'clio', '더샘': 'thesaem', '메디힐': 'mediheal', '셀리맥스': 'celimax', '라로슈포제': 'laroche', '바이오더마': 'bioderma', '닥터엘시아': 'drelsia', '메디큐브': 'medicube', '코스알엑스': 'cosrx', '달바': 'dalba', '제로이드': 'zeroid', '리얼베리어': 'realbarrier', '더마팩토리': 'dermafactory', '스킨1004': 'skin1004', '라운드랩': 'roundlab', '조선미녀': 'beautyofjoseon', '마녀공장': 'manyo', '닥터지': 'drg', '퓨리토서울': 'purito', 'CNP': 'cnp', 'VT': 'vtcosmetics', '구달': 'goodal', '웰라쥬': 'wellage', '믹순': 'mixsoon', '비플레인': 'beplain', '아비브': 'abib' };
 /* 패키지에 적힌 고유 문구(영문명·핵심 성분 문구) — 사진 일부만 읽혀도 알아보도록 */
 const PROD_KW = {
+  'numbuzin-no3-bakuchiol-serum': ['Bifida Bakuchiol', 'Zero Pore Serum', 'Bakuchiol', 'Galacto', 'numbuzin', 'Zero Pore'],
   'illiyoon-ceramide-cream': ['ILLIYOON', 'Ceramide Ato', 'Concentrate Cream', 'Soy-ceramide', 'Madecassoside', '아토 집중', '세라마이드 아토'],
 };
 function matchText(txt) {
@@ -373,6 +374,7 @@ function matchIngredients(txt) {
 }
 /* 등록된 시연 사진: 같은 파일이면 해시로, 다시 찍은 사진이면 이미지 지문(dHash)으로 바로 알아봄 */
 const KNOWN_PHOTOS = [
+  { pid: 'numbuzin-no3-bakuchiol-serum', sha: '6f41e837e91aa1c61486f6ee2755db655a0bbcf0de42abfdba6370f84e0642c8', dh: '0000000000000000000001110000000000000111100000000000011110000000000100110011000000010011001100001111001100110000111001111000110011000111000111001110011100011100111001110011010011100111000001001110011100100100111001110000110011100000111110100100010011001000' },
   { pid: 'illiyoon-ceramide-cream', sha: 'd10447b6fc0dec796dab02c084e9251f332258fcb68ad8215d90bc1dcf2a3815', dh: '1111111111111111110001101101111111000111100111011100010000011101110001000001110011000100000111011100110000011000110011001001100011001101100111001100110000111000110001100111100011100011111110001000000111111000110000011111100011000001111110001111000111110000' },
 ];
 async function sha256(file) { try { const b = await file.arrayBuffer(); const h = await crypto.subtle.digest('SHA-256', b); return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join(''); } catch (e) { return ''; } }
