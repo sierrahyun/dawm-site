@@ -29,7 +29,7 @@ h1,h2{margin:0;letter-spacing:-.04em}
 .bf .bar span{margin-left:12px;flex:1;max-width:520px;height:24px;border-radius:8px;background:#fff;border:1px solid var(--line);font-size:12px;color:var(--mut);display:flex;align-items:center;padding:0 12px}
 .bf .vp{position:relative;flex:1}
 /* site demo slides: no caption, taller frame */
-.slide:has(> .bf) > .cap{display:none}.slide:has(> .bf) > .bf{margin:14px 22px 42px;border-radius:14px}.slide:has(> .bf) .bf .bar{height:26px;padding:0 10px;gap:6px}.slide:has(> .bf) .bf .bar i{width:9px;height:9px}.slide:has(> .bf) .bf .bar span{height:18px;font-size:11px;margin-left:8px}
+.slide:has(> .bf) > .cap{padding:14px 24px 0}.slide:has(> .bf) > .cap h2,.slide:has(> .bf) > .cap .key{display:none}.slide:has(> .bf) > .cap > div{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}.slide:has(> .bf) > .cap p{margin:0;font-size:14px}.slide:has(> .bf) > .bf{margin:10px 22px 42px;border-radius:14px}.slide:has(> .bf) .bf .bar{height:26px;padding:0 10px;gap:6px}.slide:has(> .bf) .bf .bar i{width:9px;height:9px}.slide:has(> .bf) .bf .bar span{height:18px;font-size:11px;margin-left:8px}
 .bf iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
 .ov{position:absolute;inset:0;pointer-events:none;z-index:5}
 .ring{position:absolute;border:3px solid var(--p);border-radius:14px;box-shadow:0 0 0 9999px rgba(30,10,20,.28);animation:ringin .5s cubic-bezier(.3,1.4,.5,1) both}
@@ -197,7 +197,7 @@ h1,h2{margin:0;letter-spacing:-.04em}
 
 <!-- 03 demo: guest home -->
 <section class="slide" data-title="로그인 전 홈">
-  <div class="cap"><div><div class="eb">DEMO 01 · 로그인 전</div><h2>누구에게나 같은 화면</h2><p>인기순 랭킹, 성분사전, 피부타입 커뮤니티를 자유롭게 둘러볼 수 있다</p></div><div class="key">스크롤해서 둘러보기</div></div>
+  <div class="cap"><div><div class="eb">비로그인 화면</div><h2>누구에게나 같은 화면</h2><p>인기순 랭킹, 성분사전, 피부타입 커뮤니티를 자유롭게 둘러볼 수 있다</p></div><div class="key">스크롤해서 둘러보기</div></div>
   <div class="bf"><div class="bar"><i></i><i></i><i></i><span>dawm-site.vercel.app</span></div><div class="vp"><iframe data-src="../index.html?ns=guest#home"></iframe><div class="ov"></div></div></div>
 </section>
 
