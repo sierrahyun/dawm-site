@@ -29,7 +29,18 @@ h1,h2{margin:0;letter-spacing:-.04em}
 .bf .bar span{margin-left:12px;flex:1;max-width:520px;height:24px;border-radius:8px;background:#fff;border:1px solid var(--line);font-size:12px;color:var(--mut);display:flex;align-items:center;padding:0 12px}
 .bf .vp{position:relative;flex:1}
 /* site demo slides: no caption, taller frame */
-.slide:has(> .bf) > .cap{padding:14px 24px 0}.slide:has(> .bf) > .cap h2,.slide:has(> .bf) > .cap .key{display:none}.slide:has(> .bf) > .cap > div{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}.slide:has(> .bf) > .cap p{margin:0;font-size:14px}.slide:has(> .bf) > .bf{margin:10px 22px 42px;border-radius:14px}.slide:has(> .bf) .bf .bar{height:26px;padding:0 10px;gap:6px}.slide:has(> .bf) .bf .bar i{width:9px;height:9px}.slide:has(> .bf) .bf .bar span{height:18px;font-size:11px;margin-left:8px}
+.slide:has(> .bf){display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.slide:has(> .bf) > .bf{grid-column:1;grid-row:1;margin:22px 0 46px 28px;border-radius:14px}
+.slide:has(> .bf) .bf .bar{height:26px;padding:0 10px;gap:6px}.slide:has(> .bf) .bf .bar i{width:9px;height:9px}.slide:has(> .bf) .bf .bar span{height:18px;font-size:11px;margin-left:8px}
+.slide:has(> .bf) .vp{overflow:hidden}.slide:has(> .bf) .vp iframe{width:1280px;height:calc(100% / var(--k,1));transform:scale(var(--k,1));transform-origin:0 0}
+.side{grid-column:2;grid-row:1;display:flex;flex-direction:column;justify-content:center;padding:0 clamp(24px,3vw,48px) 46px clamp(24px,2.8vw,44px)}
+.side h2{font-size:clamp(24px,2.3vw,34px);line-height:1.3;margin:10px 0 0;font-weight:800;text-wrap:balance}.side{word-break:keep-all}
+.side .lt-p{margin:10px 0 0;color:var(--mut);font-size:15px}
+.side ul{list-style:none;padding:0;margin:26px 0 0;display:flex;flex-direction:column;gap:14px}
+.side li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px;font-size:clamp(15px,1.15vw,17px);line-height:1.55;color:#4a4044;transition:opacity .4s}
+.side li[data-s]{opacity:.32}.side li[data-s].show{opacity:1}
+.side li b{color:var(--p);font-weight:800;font-size:14px;padding-top:2px}
+.side .tip{margin-top:28px;font-size:13px;color:var(--mut);border-top:1px solid var(--line);padding-top:14px}
 .bf iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
 .ov{position:absolute;inset:0;pointer-events:none;z-index:5}
 .ring{position:absolute;border:3px solid var(--p);border-radius:14px;box-shadow:0 0 0 9999px rgba(30,10,20,.28);animation:ringin .5s cubic-bezier(.3,1.4,.5,1) both}
@@ -202,19 +213,19 @@ h1,h2{margin:0;letter-spacing:-.04em}
 
 <!-- 03 demo: guest home -->
 <section class="slide" data-title="로그인 전 홈">
-  <div class="cap"><div><div class="eb">비로그인 화면</div><h2>누구에게나 같은 화면</h2><p>인기순 랭킹, 성분사전, 피부타입 커뮤니티를 자유롭게 둘러볼 수 있다</p></div><div class="key">스크롤해서 둘러보기</div></div>
+  <aside class="side"><div class="eb">비로그인 화면</div><h2>누구에게나 같은 화면</h2><ul><li><b>01</b><span>인기순 랭킹 · 기획전 배너</span></li><li><b>02</b><span>성분사전 · 피부타입 커뮤니티</span></li><li><b>03</b><span>점수 없이, 모두에게 같은 정보</span></li></ul><div class="tip">스크롤하며 둘러보기</div></aside>
   <div class="bf"><div class="bar"><i></i><i></i><i></i><span>dawm-site.vercel.app</span></div><div class="vp"><iframe data-src="../index.html?ns=guest#home"></iframe><div class="ov"></div></div></div>
 </section>
 
 <!-- 04 demo: dict -->
 <section class="slide" data-title="성분사전" data-steps="2" data-fn="dict">
-  <div class="cap"><div><div class="eb">DEMO 02 · 성분사전</div><h2>성분을 목록이 아니라 ‘관계’로 읽는다</h2><p>검색한 성분이 먼저, 한 번 더 누르면 연결된 성분 네트워크 전체가 펼쳐진다</p></div><div class="key">Space: 검색 → 네트워크</div></div>
+  <aside class="side"><div class="eb">성분사전</div><h2>성분을 목록이 아니라 ‘관계’로 읽는다</h2><ul><li data-s="1"><b>01</b><span>검색한 성분이 먼저 나온다</span></li><li data-s="2"><b>02</b><span>한 번 더 누르면 연결된 성분 네트워크가 펼쳐진다</span></li><li data-s="2"><b>03</b><span>그 성분이 든 제품까지 바로 이어진다</span></li></ul><div class="tip">Space: 검색 → 네트워크</div></aside>
   <div class="bf"><div class="bar"><i></i><i></i><i></i><span>dawm-site.vercel.app/#dict</span></div><div class="vp"><iframe data-src="../index.html?ns=guest#dict"></iframe><div class="ov"></div></div></div>
 </section>
 
 <!-- 05 login transition -->
 <section class="slide lt" data-title="로그인" data-steps="1" data-fn="login">
-  <div class="cap"><div><div class="eb">DEMO 03 · 로그인</div><h2 class="lt-h">탐색하던 화면이, 나의 공간이 된다</h2><p class="lt-p">로그인 버튼을 누르는 순간</p></div><div class="key">Space: 로그인</div></div>
+  <aside class="side"><div class="eb">로그인</div><h2 class="lt-h">탐색하던 화면이, 나의 공간이 된다</h2><p class="lt-p">로그인 버튼을 누르는 순간</p><ul><li data-s="1"><b>01</b><span>흰 화면이 크림색 개인 공간으로</span></li><li data-s="1"><b>02</b><span>메뉴에 My room · 내 루틴 · 나움 · 이웃</span></li><li data-s="1"><b>03</b><span>첫 화면부터 나에게 하는 인사</span></li></ul><div class="tip">Space: 로그인</div></aside>
   <div class="bf"><div class="bar"><i></i><i></i><i></i><span>dawm-site.vercel.app</span></div><div class="vp">
     <iframe class="gst" data-src="../index.html?ns=guest#home"></iframe>
     <iframe class="mem" data-src="../index.html?ns=demo&code=DRNT#home"></iframe>
@@ -243,19 +254,19 @@ h1,h2{margin:0;letter-spacing:-.04em}
 
 <!-- 08 personalized menu -->
 <section class="slide" data-title="나만의 메뉴" data-steps="3" data-fn="menu">
-  <div class="cap"><div><div class="eb">DEMO 04 · 개인화</div><h2>로그인하면, 메뉴와 점수가 늘어난다</h2><p>모든 제품 옆에 내 피부 점수가, 광고에도 이유가 붙는다</p></div><div class="key">Space: 하나씩 짚기</div></div>
+  <aside class="side"><div class="eb">개인화</div><h2>로그인하면, 메뉴와 점수가 늘어난다</h2><ul><li data-s="1"><b>01</b><span>로그인 후 생긴 메뉴: My room · 내 루틴 · 나움 · 이웃</span></li><li data-s="2"><b>02</b><span>모든 제품 옆에 내 스킨코드 점수</span></li><li data-s="3"><b>03</b><span>광고도 내 코드 기준 점수를 넘어야 보인다</span></li></ul><div class="tip">Space: 하나씩 짚기</div></aside>
   <div class="bf"><div class="bar"><i></i><i></i><i></i><span>dawm-site.vercel.app/#ranking</span></div><div class="vp"><iframe data-src="../index.html?ns=demo&code=DRNT#ranking"></iframe><div class="ov"></div></div></div>
 </section>
 
 <!-- 09 my room -->
 <section class="slide" data-title="My room">
-  <div class="cap"><div><div class="eb">DEMO 05 · MY ROOM</div><h2>내 선반을 기억하는 공간</h2><p>쓰는 제품, 안 맞았던 제품, 오늘 밤 루틴까지</p></div><div class="key">스크롤해서 둘러보기</div></div>
+  <aside class="side"><div class="eb">MY ROOM</div><h2>내 선반을 기억하는 공간</h2><ul><li><b>01</b><span>쓰는 제품 · 안 맞았던 제품 기록</span></li><li><b>02</b><span>시간대별로 바뀌는 방과 나움 한마디</span></li><li><b>03</b><span>오늘 밤 루틴 · 레티놀 캘린더</span></li></ul><div class="tip">스크롤하며 둘러보기</div></aside>
   <div class="bf"><div class="bar"><i></i><i></i><i></i><span>dawm-site.vercel.app/#myroom</span></div><div class="vp"><iframe data-src="../index.html?ns=demo&code=DRNT#myroom"></iframe><div class="ov"></div></div></div>
 </section>
 
 <!-- 10 naum -->
 <section class="slide" data-title="나움" data-steps="2" data-fn="naum">
-  <div class="cap"><div><div class="eb">DEMO 06 · 나움</div><h2>사진 한 장이면, 내 선반 기준으로 답한다</h2><p>나움은 내 스킨코드와 선반을 기억하는 피부 수호천사</p></div><div class="key">Space: 일리윤 → 넘버즈인</div></div>
+  <aside class="side"><div class="eb">나움</div><h2>사진 한 장이면, 내 선반 기준으로 답한다</h2><ul><li data-s="1"><b>01</b><span>제품 사진으로 무엇인지 알아본다</span></li><li data-s="1"><b>02</b><span>내 스킨코드와 선반 기준으로 사도 되는지</span></li><li data-s="2"><b>03</b><span>겹치는 제품이면 더 맞는 대안까지</span></li></ul><div class="tip">Space: 일리윤 → 넘버즈인</div></aside>
   <div class="bf"><div class="bar"><i></i><i></i><i></i><span>dawm-site.vercel.app/#naum</span></div><div class="vp"><iframe data-src="../index.html?ns=demo&code=DRNT&fresh=1#naum"></iframe><div class="ov"></div></div></div>
 </section>
 
@@ -294,7 +305,7 @@ h1,h2{margin:0;letter-spacing:-.04em}
 
 <!-- 13 partners biz (scroll) -->
 <section class="slide" data-title="다움 파트너스">
-  <div class="cap"><div><div class="eb">DAWM PARTNERS</div><h2>브랜드를 위한 다움</h2><p>사이트 맨 아래 ‘다움 파트너스’ 페이지 · 스크롤하며 설명</p></div><div class="key">스크롤</div></div>
+  <aside class="side"><div class="eb">DAWM PARTNERS</div><h2>브랜드를 위한 다움</h2><ul><li><b>01</b><span>맞춤 노출 광고 · 성과형</span></li><li><b>02</b><span>코드 시딩 · 캠페인</span></li><li><b>03</b><span>다움 리포트 · 월 구독</span></li><li><b>04</b><span>함께 만드는 제품 · 프로젝트</span></li></ul><div class="tip">스크롤하며 설명</div></aside>
   <div class="bf"><div class="bar"><i></i><i></i><i></i><span>dawm-site.vercel.app/#partners</span></div><div class="vp"><iframe data-src="../index.html?ns=guest#partners-biz"></iframe></div></div>
 </section>
 
@@ -318,7 +329,7 @@ h1,h2{margin:0;letter-spacing:-.04em}
 
 <!-- 15 vision (scroll) -->
 <section class="slide" data-title="비전">
-  <div class="cap"><div><div class="eb">NEXT DAWM</div><h2>기록이 쌓이면, 나만의 화장품이 된다</h2><p>초개인화 맞춤형 화장품 · 다움이 설계하고 파트너가 만든다</p></div><div class="key">스크롤</div></div>
+  <aside class="side"><div class="eb">NEXT DAWM</div><h2>다움의 다음 단계, 초개인화 맞춤형 화장품</h2><ul><li><b>01</b><span>2020년 맞춤형 화장품 제도 시행</span></li><li><b>02</b><span>제도는 있지만 시장은 아직 작다</span></li><li><b>03</b><span>다움이 설계하고, 파트너가 만든다</span></li></ul><div class="tip">스크롤하며 설명</div></aside>
   <div class="bf"><div class="bar"><i></i><i></i><i></i><span>dawm-site.vercel.app/#partners-vision</span></div><div class="vp"><iframe data-src="../index.html?ns=guest#partners-vision"></iframe></div></div>
 </section>
 
@@ -339,6 +350,7 @@ h1,h2{margin:0;letter-spacing:-.04em}
 <script>
 const CODE = 'DRNT';
 const deck = [...document.querySelectorAll('.slide')];
+const fitRO = new ResizeObserver(es => es.forEach(e => e.target.style.setProperty('--k', e.target.clientWidth / 1280))); document.querySelectorAll('.bf .vp').forEach(v => fitRO.observe(v));
 let cur = 0, step = 0, busy = false;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const $ = (s, r = document) => r.querySelector(s);
@@ -393,7 +405,7 @@ const ENTER = {}, STEP = {};
 async function frameReady(f, sel, tries = 40) { for (let i = 0; i < tries; i++) { const d = fdoc(f); if (d && (!sel || d.querySelector(sel))) return d; await wait(150); } return fdoc(f); }
 function ring(s, el, label, opt = {}) {
   const f = s.querySelector('.bf iframe'), ov = s.querySelector('.ov'); if (!el || !ov) return;
-  const r = el.getBoundingClientRect(), pad = opt.pad || 6;
+  const k = parseFloat(getComputedStyle(ov.closest('.vp')).getPropertyValue('--k')) || 1, r0 = el.getBoundingClientRect(), r = { left: r0.left * k, top: r0.top * k, width: r0.width * k, height: r0.height * k }, pad = opt.pad || 6;
   const d = document.createElement('div'); d.className = 'ring' + (opt.soft ? ' soft' : '') + (opt.up ? ' up' : '');
   Object.assign(d.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
   if (label) d.innerHTML = `<b>${label}</b>`; ov.appendChild(d);
@@ -425,7 +437,7 @@ STEP.login = async s => {
     const b = lb.querySelector('.btn'); b.classList.add('press'); await wait(260); b.classList.remove('press'); lb.classList.remove('show'); await wait(200);
     const m = s.querySelector('iframe.mem'); try { const w = m.contentWindow; w.scrollTo(0, 0); w.UI.unlocked = false; w.render(); } catch (e) { }
     s.classList.add('revealed');
-    s.querySelector('.lt-h').textContent = '나의 다움이 열렸다'; s.querySelector('.lt-p').textContent = '크림색 개인 공간 · 메뉴에 My room, 내 루틴, 나움, 이웃이 생긴다';
+    s.querySelector('.lt-h').textContent = '나의 다움이 열렸다'; s.querySelector('.lt-p').textContent = '로그인하자 바뀐 것';
     await wait(2400);
   } finally { busy = false; }
 };
