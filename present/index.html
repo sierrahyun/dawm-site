@@ -223,17 +223,6 @@ h1,h2{margin:0;letter-spacing:-.04em}
   <div class="bf"><div class="bar"><i></i><i></i><i></i><span>dawm-site.vercel.app/#dict</span></div><div class="vp"><iframe data-src="../index.html?ns=guest#dict"></iframe><div class="ov"></div></div></div>
 </section>
 
-<!-- 05 login transition -->
-<section class="slide lt" data-title="로그인" data-steps="1" data-fn="login">
-  <aside class="side"><div class="eb">로그인</div><h2 class="lt-h">탐색하던 화면이, 나의 공간이 된다</h2><p class="lt-p">로그인 버튼을 누르는 순간</p><ul><li data-s="1"><b>01</b><span>흰 화면이 크림색 개인 공간으로</span></li><li data-s="1"><b>02</b><span>메뉴에 My room · 내 루틴 · 나움 · 이웃</span></li><li data-s="1"><b>03</b><span>첫 화면부터 나에게 하는 인사</span></li></ul><div class="tip">Space: 로그인</div></aside>
-  <div class="bf"><div class="bar"><i></i><i></i><i></i><span>dawm-site.vercel.app</span></div><div class="vp">
-    <iframe class="gst" data-src="../index.html?ns=guest#home"></iframe>
-    <iframe class="mem" data-src="../index.html?ns=demo&code=DRNT#home"></iframe>
-    <div class="sun"></div>
-    <div class="lbox"><div class="w">dawm</div><label>아이디</label><div class="in idf"></div><label>비밀번호</label><div class="in pwf"></div><div class="btn">로그인</div></div>
-    <div class="ov"></div></div></div>
-</section>
-
 <!-- 06 skin code diagnosis -->
 <section class="slide" data-title="스킨코드 진단" data-fn="code">
   <div class="cap"><div><div class="eb">SKIN CODE · 진단</div><h2>16문항, 네 가지 축으로 나를 읽는다</h2></div></div>
@@ -250,6 +239,17 @@ h1,h2{margin:0;letter-spacing:-.04em}
     <div><div class="axd"></div><p class="baum">피부과 전문의 레슬리 바우만의 <b>바우만 피부 타입</b>은 피부를 유분·민감·색소·주름 네 가지 축으로 나눈다. 다움은 이 틀을 생활 속 질문 16개로 바꾸고, 코드마다 이름을 붙였다.</p></div>
     <div class="grid16"></div>
   </div>
+</section>
+
+<!-- 05 login transition -->
+<section class="slide lt" data-title="로그인" data-steps="1" data-fn="login">
+  <aside class="side"><div class="eb">로그인</div><h2 class="lt-h">탐색하던 화면이, 나의 공간이 된다</h2><p class="lt-p">로그인 버튼을 누르는 순간</p><ul><li data-s="1"><b>01</b><span>흰 화면이 크림색 개인 공간으로</span></li><li data-s="1"><b>02</b><span>메뉴에 My room · 내 루틴 · 나움 · 이웃</span></li><li data-s="1"><b>03</b><span>첫 화면부터 나에게 하는 인사</span></li></ul><div class="tip">Space: 로그인</div></aside>
+  <div class="bf"><div class="bar"><i></i><i></i><i></i><span>dawm-site.vercel.app</span></div><div class="vp">
+    <iframe class="gst" data-src="../index.html?ns=guest#home"></iframe>
+    <iframe class="mem" data-src="../index.html?ns=demo&code=DRNT#home"></iframe>
+    <div class="sun"></div>
+    <div class="lbox"><div class="w">dawm</div><label>아이디</label><div class="in idf"></div><label>비밀번호</label><div class="in pwf"></div><div class="btn">로그인</div></div>
+    <div class="ov"></div></div></div>
 </section>
 
 <!-- 08 personalized menu -->
@@ -426,7 +426,7 @@ STEP.dict = async (s, k) => {
 ENTER.login = async s => {
   s.classList.remove('revealed'); const lb = s.querySelector('.lbox'); lb.classList.remove('show'); lb.querySelector('.idf').textContent = ''; lb.querySelector('.pwf').textContent = '';
   s.querySelector('.lt-h').textContent = '탐색하던 화면이, 나의 공간이 된다'; s.querySelector('.lt-p').textContent = '로그인 버튼을 누르는 순간';
-  const g = s.querySelector('iframe.gst'); const d = await frameReady(g, 'header'); if (d) { g.contentWindow.scrollTo(0, 0); const a = d.querySelector('a[href="#login"]'); if (a) { const r = a.getBoundingClientRect(), W = g.clientWidth, H = g.clientHeight; s.querySelector('.vp').style.setProperty('--cx', (r.left + r.width / 2) / W * 100 + '%'); s.querySelector('.vp').style.setProperty('--cy', (r.top + r.height / 2) / H * 100 + '%'); ring(s, a, '로그인', { soft: true }); } }
+  const g = s.querySelector('iframe.gst'); const d = await frameReady(g, 'header'); if (d) { g.contentWindow.scrollTo(0, 0); const a = d.querySelector('a.btn[href="#login"]') || d.querySelector('a[href="#login"]'); if (a) { const r = a.getBoundingClientRect(), W = g.clientWidth, H = g.clientHeight; s.querySelector('.vp').style.setProperty('--cx', (r.left + r.width / 2) / W * 100 + '%'); s.querySelector('.vp').style.setProperty('--cy', (r.top + r.height / 2) / H * 100 + '%'); ring(s, a, '로그인', { soft: true }); } }
 };
 STEP.login = async s => {
   busy = true; const lb = s.querySelector('.lbox'); s.querySelector('.ov').innerHTML = '';
