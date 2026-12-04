@@ -72,8 +72,16 @@ h1,h2{margin:0;letter-spacing:-.04em}
 .s3.show{opacity:1;transform:none}.s3 .e{font-size:44px}.s3 small{display:block;color:var(--p);font-weight:800;letter-spacing:.1em;font-size:12px;margin-top:12px}.s3 b{display:block;font-size:22px;margin-top:6px}.s3 span{color:var(--mut);font-size:15px;line-height:1.6;display:block;margin-top:8px}
 .arrowline{display:flex;align-items:center;gap:10px;margin-top:30px;font-size:18px;font-weight:700;color:var(--p);opacity:0;transition:opacity .6s}.arrowline.show{opacity:1}
 /* login transition */
-.lt .vp iframe.mem{clip-path:circle(0 at var(--cx,85%) var(--cy,6%));transition:clip-path 1.4s cubic-bezier(.6,0,.2,1)}
-.lt.revealed .vp iframe.mem{clip-path:circle(150% at var(--cx,85%) var(--cy,6%))}
+.lt .vp iframe.mem{opacity:0;filter:brightness(1.28) saturate(.8) sepia(.18);transition:opacity .75s ease .5s,filter 2.2s ease .5s}
+.lt.revealed .vp iframe.mem{opacity:1;filter:none}
+.lt .vp iframe.gst{transition:filter 1s ease}.lt.revealed .vp iframe.gst{filter:brightness(1.18) sepia(.22)}
+.sun{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;overflow:hidden;mix-blend-mode:screen;background:radial-gradient(130% 100% at 0% 0%,rgba(255,232,178,1),rgba(255,218,160,.6) 40%,rgba(255,240,220,0) 78%),linear-gradient(rgba(255,243,222,.5),rgba(255,243,222,.5))}
+.sun::before{content:"";position:absolute;left:-10%;top:-20%;width:160%;height:180%;transform-origin:0 0;background:repeating-conic-gradient(from 95deg at 0 0,rgba(255,247,222,.6) 0deg 2.5deg,rgba(255,247,222,0) 2.5deg 8deg);filter:blur(7px);-webkit-mask-image:radial-gradient(120% 90% at 0 0,#000 25%,transparent 72%);mask-image:radial-gradient(120% 90% at 0 0,#000 25%,transparent 72%)}
+.sun::after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:70%;background:linear-gradient(105deg,rgba(255,252,240,0) 20%,rgba(255,250,232,.9) 50%,rgba(255,252,240,0) 80%);transform:translateX(-120%)}
+.lt.revealed .sun{animation:sunGlow 2.6s ease forwards}.lt.revealed .sun::before{animation:sunRays 2.6s ease-out forwards}.lt.revealed .sun::after{animation:sunSweep 1.7s cubic-bezier(.4,0,.2,1) .15s forwards}
+@keyframes sunGlow{0%{opacity:0}20%{opacity:1}52%{opacity:1}100%{opacity:0}}
+@keyframes sunRays{from{transform:rotate(-7deg)}to{transform:rotate(3deg)}}
+@keyframes sunSweep{to{transform:translateX(200%)}}
 .lbox{position:absolute;left:50%;top:50%;width:360px;transform:translate(-50%,-40%) scale(.9);opacity:0;background:#fff;border-radius:22px;box-shadow:0 30px 70px -20px rgba(40,10,30,.4);padding:26px;z-index:6;transition:all .45s cubic-bezier(.3,1.3,.5,1);pointer-events:none}
 .lbox.show{opacity:1;transform:translate(-50%,-50%)}
 .lbox .w{font-family:var(--serif);font-size:28px}.lbox label{display:block;font-size:12px;color:var(--mut);margin-top:14px}.lbox .in{border:1.5px solid var(--line);border-radius:12px;height:44px;display:flex;align-items:center;padding:0 14px;font-size:15px;margin-top:4px}
@@ -213,6 +221,7 @@ h1,h2{margin:0;letter-spacing:-.04em}
   <div class="bf"><div class="bar"><i></i><i></i><i></i><span>dawm-site.vercel.app</span></div><div class="vp">
     <iframe class="gst" data-src="../index.html?ns=guest#home"></iframe>
     <iframe class="mem" data-src="../index.html?ns=demo&code=DRNT#home"></iframe>
+    <div class="sun"></div>
     <div class="lbox"><div class="w">dawm</div><label>아이디</label><div class="in idf"></div><label>비밀번호</label><div class="in pwf"></div><div class="btn">로그인</div></div>
     <div class="ov"></div></div></div>
 </section>
@@ -420,7 +429,7 @@ STEP.login = async s => {
     const m = s.querySelector('iframe.mem'); try { const w = m.contentWindow; w.scrollTo(0, 0); w.UI.unlocked = false; w.render(); } catch (e) { }
     s.classList.add('revealed');
     s.querySelector('.lt-h').textContent = '나의 다움이 열렸다'; s.querySelector('.lt-p').textContent = '크림색 개인 공간 · 메뉴에 My room, 내 루틴, 나움, 이웃이 생긴다';
-    await wait(1500);
+    await wait(2400);
   } finally { busy = false; }
 };
 
