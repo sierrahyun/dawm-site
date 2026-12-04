@@ -125,7 +125,7 @@ route('partners-biz', v => { ptPage(v, true); const pt = v.querySelector('.pt'),
 function ptInit(v) {
   const root = v.querySelector('.pt'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   root.querySelectorAll('.pt-logo path').forEach(p => { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = reduce ? 0 : L; p.style.setProperty('--L', L); });
-  requestAnimationFrame(() => root.querySelector('.pt-hero').classList.add('in'));
+  requestAnimationFrame(() => root.querySelector('.pt-hero')?.classList.add('in'));
   const countUp = el => { const to = +el.dataset.count, dec = +(el.dataset.dec || 0); if (reduce) { el.textContent = to.toFixed(dec); return; } const t0 = performance.now(); const f = t => { const p = Math.min(1, (t - t0) / 1100), e = 1 - Math.pow(1 - p, 3); el.textContent = (to * e).toFixed(dec); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
   const onIn = sec => {
     sec.querySelectorAll('[data-count]').forEach(countUp);
