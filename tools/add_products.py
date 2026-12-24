@@ -17,8 +17,10 @@ for inci, (ko, g, role, tags) in K.items():
     assert d['id'] not in byid, d['id']
     I.append(d); byid[d['id']] = d; idx[inci.lower()] = d['id']; added += 1
 have = {p['id'] for p in PR}; tags = {p['tag'] for p in PR}
+norm = lambda s: re.sub(r'[\s()·\-]', '', s).lower(); names = {norm(p['brand'] + p['name']) for p in PR}
 for p in P:
     assert p['id'] not in have and p['tag'] not in tags, p['id']
+    assert norm(p['brand'] + p['name']) not in names, ('같은 제품이 이미 있음', p['id'])
     lst = [x.strip() for x in p['inci'].split(', ')]
     miss = [x for x in lst if x.lower() not in idx]
     assert not miss, (p['id'], miss)
