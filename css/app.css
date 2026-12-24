@@ -627,3 +627,19 @@ table.cmp tr.on td:first-child{box-shadow:inset 3px 0 0 var(--accent2)}
 
 /* 체험 계정 안내 (My room) */
 .roomnote{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 16px;margin-bottom:14px;border-radius:14px;background:var(--soft);border:1px solid var(--line);font-size:14px}
+/* ---------- look proposal (12/25) ---------- */
+body.member{--accent:#8E2A5E;--accent2:#8E2A5E}   /* 햇빛 톤은 그대로, '나'를 가리키는 표식만 자주색 */
+.word{display:inline-flex;align-items:center;gap:8px}
+.wmark{width:24px;height:26px;flex:none}
+.wmark path{fill:none;stroke:var(--ink);stroke-width:42;stroke-linecap:round;stroke-linejoin:round;transition:stroke .6s}
+body.member .wmark path{stroke:var(--accent)}
+input[type=range]{accent-color:#8E2A5E}
+select.input{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236E6A63' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;background-size:12px;padding-right:40px}
+.pvis,.mini{background:#fff!important;border:1px solid var(--line)}
+.pvis svg,.mini svg{opacity:.55}
+.pimgbox{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.pimg{width:100%;max-width:300px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:#fff;padding:0}
+.pvis.big{width:100%;height:100%;border:0;border-radius:inherit}
+.pvis.big svg{width:42%;height:60%}
+@media(max-width:760px){.topbar{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pimg{max-width:200px}}
+.pvis.big{align-items:center}

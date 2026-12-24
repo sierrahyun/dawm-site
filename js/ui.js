@@ -41,7 +41,7 @@ function shell() {
   $('#top').innerHTML = `<div class="topbar">${top}</div>`;
   $('#hdr').innerHTML = `
   <div class="wrap hrow">
-    <a href="#home" class="word" aria-label="다움 홈">dawm</a>
+    <a href="#home" class="word" aria-label="다움 홈">${typeof PT_LOGO !== 'undefined' ? `<svg class="wmark" viewBox="${PT_LOGO.vb}" aria-hidden="true"><path d="${PT_LOGO.d}"/></svg>` : ''}dawm</a>
     <div class="search">
       <label>${ICON.search}<span class="sr">제품 또는 성분 검색</span>
         <input id="q" type="search" autocomplete="off" placeholder="${u && u.code ? '제품·성분 검색 — 내 피부 기준으로 보여드려요' : '제품·성분 검색 (예: 히알루론산, 레티놀, 토리든)'}"></label>
