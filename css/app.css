@@ -624,3 +624,11 @@ table.cmp tr.on td:first-child{box-shadow:inset 3px 0 0 var(--accent2)}
 .adm-new{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px}.adm-new .input{height:40px;font-size:14px;padding:0 10px}
 .adm-list{display:grid;gap:8px}.adm-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px}.adm-item a{text-decoration:none;color:inherit}
 @media (max-width:760px){.adm .adm-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.adm-row{grid-template-columns:24px minmax(0,1fr)}.adm-row>span:last-child{grid-column:1/-1}.adm-new{grid-template-columns:1fr}}
+
+/* 진단 결과: 인기 순위 다시 보기 */
+.rerank .rr{width:100%;border-collapse:collapse;font-size:14px}
+.rerank .rr th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+.rerank .rr td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.rerank .rr td a{text-decoration:none}
+.rerank .rr tr.low td{background:color-mix(in srgb,var(--warn) 8%,transparent)}
+@media(max-width:600px){.rerank .rr th:nth-child(4),.rerank .rr td:nth-child(4){display:none}.rerank .rr{font-size:13px}}

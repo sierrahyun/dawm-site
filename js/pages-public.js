@@ -161,6 +161,21 @@ act('qans', a => { const k = +a.dataset.q; UI.quiz.ans[k] = +a.dataset.k; a.pare
   const ax = D.sc.axes[UI.quiz.i].key; const all = D.sc.questions.every((Q, i) => Q.axis !== ax || UI.quiz.ans[i] != null); $('[data-act="qnext"]').disabled = !all;
   const nb = a.closest('.qblock') && a.closest('.qblock').nextElementSibling; if (nb && nb.classList.contains('qblock') && innerWidth < 760) nb.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
 act('qnext', () => { UI.quiz.i++; render(); });
+/* 진단 직후: 올리브영 인기템을 내 코드 기준으로 다시 본 표 (아하 모먼트를 결과 화면 안으로) */
+function rerankHTML(code) {
+  const top = D.prod.filter(p => p.cat !== '의약품').sort((a, b) => b.pop - a.pop).slice(0, 6).map((p, i) => ({ p, pop: i + 1, s: productScore(p, code) }));
+  const mine = [...top].sort((a, b) => b.s - a.s); mine.forEach((x, i) => { x.me = i + 1; });
+  const worst = [...top].sort((a, b) => a.s - b.s)[0];
+  return `<div class="wrap" style="padding-bottom:40px"><div class="card rerank">
+    <div class="serif" style="font-size:17px;color:#9A6F38">Same ranking, my skin</div>
+    <h3 class="h2" style="margin:4px 0 6px">인기 TOP ${top.length}, ${code} 기준으로 다시 보면</h3>
+    <p class="muted small" style="margin:0 0 14px">같은 인기 순위도 내 피부 기준으로 다시 줄을 세우면 달라져요. 서랍에 기록된 안 맞았던 제품의 의심 성분도 함께 반영했어요.</p>
+    <table class="rr"><thead><tr><th>인기</th><th>제품</th><th>${code} 점수</th><th>내 순위</th></tr></thead><tbody>
+    ${top.map(x => `<tr class="${x === worst ? 'low' : ''}"><td>${x.pop}위</td><td><a href="#product-${x.p.id}"><span class="small muted">${esc(x.p.brand)}</span> ${esc(x.p.name)}</a></td><td><b class="${scClass(x.s)}">${x.s}</b></td><td>${x.me}위${x.me > x.pop ? ' ↓' : x.me < x.pop ? ' ↑' : ''}</td></tr>`).join('')}
+    </tbody></table>
+    ${worst && mine[0].s - worst.s >= 10 ? `<p class="small" style="margin:12px 0 0"><b>${esc(worst.p.name)}</b>는 인기 ${worst.pop}위지만 ${code}에겐 <b class="${scClass(worst.s)}">${worst.s}점</b>으로 이 중 가장 낮아요. 이유는 제품 페이지에서 성분별로 볼 수 있어요.</p>` : ''}
+  </div></div>`;
+}
 function diagResult(v) {
   const { code, sums } = scoreQuiz(UI.quiz.ans);
   const u = me(); const first = !u.code;
@@ -181,8 +196,9 @@ function diagResult(v) {
     <div class="card">${axes.map(a => { const s = sums[a.key]; const hi = code.includes(a.hi); return `<div class="axisbar"><span>${a.loName}</span><span class="bar"><i style="width:${Math.round(s / 12 * 100)}%"></i></span><span class="r">${a.hiName}</span></div><p class="small" style="margin:0 0 14px"><b>${hi ? a.hiName : a.loName}</b> · ${esc(hi ? a.hiDesc : a.loDesc)}</p>`; }).join('')}</div>
     <div class="card"><h3 class="h2" style="font-size:17px">찾으면 좋은 성분</h3><div class="chips" style="margin:10px 0 20px">${seek.map(i => `<a class="tag good" href="#ing-${i.id}">${esc(i.ko.split('(')[0])}</a>`).join('')}</div>
       <h3 class="h2" style="font-size:17px">조심하면 좋은 성분</h3><div class="chips" style="margin:10px 0 20px">${avoid.length ? avoid.map(i => `<a class="tag warn" href="#ing-${i.id}">${esc(i.ko.split('(')[0])}</a>`).join('') : '<span class="muted small">특별히 피할 성분은 없어요.</span>'}</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn gold" href="#home">나만의 다움 열기</a><a class="btn" href="#myroom">My room 가기</a><a class="btn" href="#room-type-${code}">${code} 방 가기</a></div></div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center"><a class="btn gold" href="#myroom">My room에서 내 화장대 보기</a><a class="small" href="#home">홈으로</a><a class="small" href="#room-type-${code}">${code} 방 가기</a></div></div>
   </div>
+  ${rerankHTML(code)}
   <div class="wrap" style="padding-bottom:56px"><div class="tastecta rise">
     <div><div class="serif" style="font-size:17px;color:#9A6F38">One more step · 선택</div>
       <h3 class="h2" style="margin:4px 0 6px">${u.taste ? '취향도 다시 알려줄래요?' : '피부 말고, 취향도 알려줄래요?'}</h3>
