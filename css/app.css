@@ -643,3 +643,10 @@ select.input{appearance:none;-webkit-appearance:none;background-image:url("data:
 .pvis.big svg{width:42%;height:60%}
 @media(max-width:760px){.topbar{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pimg{max-width:200px}}
 .pvis.big{align-items:center}
+/* 진단 결과: 인기 순위 다시 보기 */
+.rerank .rr{width:100%;border-collapse:collapse;font-size:14px}
+.rerank .rr th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+.rerank .rr td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.rerank .rr td a{text-decoration:none}
+.rerank .rr tr.low td{background:color-mix(in srgb,var(--warn) 8%,transparent)}
+@media(max-width:600px){.rerank .rr th:nth-child(4),.rerank .rr td:nth-child(4){display:none}.rerank .rr{font-size:13px}}
