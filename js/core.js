@@ -82,7 +82,10 @@ const CAT_COLOR = { '토너·패드': ['#EAF2F6', '#BFD6E2'], '앰플·세럼': 
 function bottle(cat, tex, pid) {
   const c = CAT_COLOR[cat] || CAT_COLOR['크림'];
   let shape;
-  if (tex === '쿠션' || tex === '파우더') shape = `<rect x="8" y="58" width="44" height="26" rx="10" fill="${c[1]}"/><rect x="8" y="52" width="44" height="10" rx="5" fill="#fff" opacity=".7"/>`;
+  if (tex === '틴트') shape = `<rect x="22" y="40" width="16" height="44" rx="5" fill="${c[1]}"/><rect x="23" y="12" width="14" height="30" rx="4" fill="#fff" opacity=".85"/>`;
+  else if (tex === '패드') shape = `<rect x="4" y="46" width="52" height="38" rx="12" fill="${c[1]}"/><rect x="2" y="38" width="56" height="12" rx="6" fill="#fff" opacity=".85"/><ellipse cx="30" cy="38" rx="16" ry="3" fill="${c[1]}" opacity=".5"/>`;
+  else if (tex === '폼' || cat === '선케어' && tex !== '세럼') shape = `<path d="M15 22h30l-3 54a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4z" fill="${c[1]}"/><rect x="22" y="78" width="16" height="8" rx="2" fill="#fff" opacity=".85"/><rect x="13" y="18" width="34" height="6" rx="2" fill="${c[1]}"/>`;
+  else if (tex === '쿠션' || tex === '파우더') shape = `<rect x="8" y="58" width="44" height="26" rx="10" fill="${c[1]}"/><rect x="8" y="52" width="44" height="10" rx="5" fill="#fff" opacity=".7"/>`;
   else if (cat === '크림') shape = `<rect x="6" y="50" width="48" height="34" rx="9" fill="${c[1]}"/><rect x="4" y="42" width="52" height="12" rx="5" fill="#fff" opacity=".85"/>`;
   else if (cat === '앰플·세럼') shape = `<rect x="16" y="34" width="28" height="50" rx="7" fill="${c[1]}"/><rect x="24" y="18" width="12" height="18" rx="3" fill="#fff" opacity=".85"/><circle cx="30" cy="15" r="6" fill="#fff" opacity=".85"/>`;
   else if (cat === '의약품') shape = `<path d="M18 30h24v50a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4z" fill="${c[1]}"/><rect x="22" y="20" width="16" height="12" rx="2" fill="#fff" opacity=".85"/>`;
