@@ -73,7 +73,7 @@ route('home', v => {
       <div class="shead"><h2 class="h2">조건으로 추천받기</h2><a href="#recommend">자세히 →</a></div>
       <form class="card" data-form="quickrec">
         <div class="grid g2" style="gap:10px">
-          <label class="field"><span>카테고리</span><select class="input" name="cat"><option value="">전체</option>${['토너·패드', '앰플·세럼', '크림', '선케어', '색조'].map(c => `<option>${c}</option>`).join('')}</select></label>
+          <label class="field"><span>카테고리</span><select class="input" name="cat"><option value="">전체</option>${['클렌징', '토너·패드', '앰플·세럼', '크림', '선케어', '색조'].map(c => `<option>${c}</option>`).join('')}</select></label>
           <label class="field"><span>피부타입</span><select class="input" name="type"><option value="">선택 안 함</option>${Object.keys(D.sc.names).map(c => `<option>${c}</option>`).join('')}</select></label>
         </div>
         <label class="field"><span>최대 가격 <b id="qpv">5만원</b></span><input type="range" name="max" min="10000" max="130000" step="5000" value="50000" data-act-input="qpv"></label>

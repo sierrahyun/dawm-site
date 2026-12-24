@@ -135,9 +135,18 @@ function img(name, fallback) {
 }
 
 /* ---------- data loading ---------- */
+function mergeExtra(ing, prod, ex) {
+  const iid = new Set(ing.map(i => i.id)), inc = new Set(ing.flatMap(i => i.inci.map(x => x.toLowerCase()))), pid = new Set(prod.map(p => p.id));
+  (ex.ingredients || []).forEach(i => { if (i && i.id && !iid.has(i.id) && !i.inci.some(x => inc.has(x.toLowerCase()))) { ing.push(i); iid.add(i.id); } });
+  (ex.products || []).forEach(p => { if (p && p.id && !pid.has(p.id) && Array.isArray(p.ing) && p.ing.every(x => iid.has(x))) { prod.push(p); pid.add(p.id); } });
+}
 async function loadData() {
   const get = p => fetch(p).then(r => { if (!r.ok) throw new Error(p); return r.json(); });
-  const [ing, prod, sc, com, con] = await Promise.all([get('data/ingredients.json'), get('data/products.json'), get('data/skincode.json'), get('data/community.json'), get('data/concepts.json')]);
+  // 서버 DB(추가된 제품·성분)는 기다리지 않아도 되게: 2.5초 안에 못 오면 정적 데이터만 써요
+  const extra = (async () => { try { const c = new AbortController(); const t = setTimeout(() => c.abort(), 2500); const r = await fetch('api/catalog', { signal: c.signal, cache: 'no-cache' }); clearTimeout(t); return r.ok ? await r.json() : null; } catch (e) { return null; } })();
+  const [ing, prod, sc, com, con, ex] = await Promise.all([get('data/ingredients.json'), get('data/products.json'), get('data/skincode.json'), get('data/community.json'), get('data/concepts.json'), extra]);
+  if (ex && Array.isArray(ex.products)) mergeExtra(ing, prod, ex);
+  D.server = ex ? { configured: !!ex.configured, count: (ex.products || []).length, updatedAt: ex.updatedAt || null } : { configured: false, count: 0 };
   Object.assign(D, { ing, prod, sc, com, con });
   con.forEach(c => D.conById[c.id] = c);
   ing.forEach(i => { D.ingById[i.id] = i; i.inci.forEach(x => D.ingByInci[x.toLowerCase()] = i.id); });

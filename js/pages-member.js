@@ -21,7 +21,7 @@ function naumLine() {
   return `오늘은 레티놀 쉬는 날이에요. 진정 위주로 가볍게 마무리해요.${oi ? ` ${on}는 트러블·붉은 부위에 얇게.` : ''}`;
 }
 function routineSteps(when) {
-  const order = ['토너·패드', '앰플·세럼', '의약품', '크림', '선케어', '색조'];
+  const order = ['클렌징', '토너·패드', '앰플·세럼', '의약품', '크림', '선케어', '색조'];
   const ret = isRetinolDay();
   const L = st().shelf.map(s => ({ s, i: itemInfo(s) })).filter(x => x.i && (when === 'AM' ? /AM|낮/.test(x.s.when || '') : /PM/.test(x.s.when || '')));
   const out = L.filter(x => {
