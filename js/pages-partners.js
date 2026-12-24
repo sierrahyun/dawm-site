@@ -12,9 +12,11 @@ function ptPage(v, lite) {
   const sc = (id, c) => D.prodById[id] ? productScore(D.prodById[id], c) : null;
   const ex = 'estra-atobarrier-cream', exs = PT_CODES.map(c => [c, sc(ex, c)]).filter(x => x[1] != null).sort((a, b) => b[1] - a[1]);
   const hi = exs[0] || ['DSPW', 98], lo = exs[exs.length - 1] || ['ORNT', 72];
-  const adPass = sc('celimax-retinal-booster', 'OSPW') || 85;
-  const adFail = D.prod.filter(p => p.cat !== '색조').map(p => productScore(p, 'OSPW')).filter(s => s < 70).sort((a, b) => b - a).slice(0, 2);
-  while (adFail.length < 2) adFail.push(62);
+  const adP = D.prodById['celimax-retinal-booster'], adPass = sc('celimax-retinal-booster', 'OSPW') || 85;
+  const same = adP ? D.prod.filter(p => p.cat === adP.cat).map(p => productScore(p, 'OSPW')).sort((a, b) => b - a) : [];
+  const adCut = same.length ? same[Math.max(0, Math.ceil(same.length * 0.3) - 1)] : 70, adCat = adP ? adP.cat : '같은 카테고리';
+  const adFail = same.filter(s => s < adCut).slice(0, 2);
+  while (adFail.length < 2) adFail.push(Math.max(40, adCut - 12));
   const heat = PT_HEAT.filter(([id]) => D.prodById[id]).map(([id, n]) => ({ n, s: PT_CODES.map(c => sc(id, c)) }));
   const hmax = Math.max(...heat.flatMap(h => h.s));
   const col = s => { const t = Math.max(0, Math.min(1, (s - 55) / 43)), a = [250, 240, 244], b = [150, 29, 100]; return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(',')})`; };
@@ -80,7 +82,7 @@ function ptPage(v, lite) {
   <section data-full class="pt-hz"><div class="stick"><div class="pt-sec"><div class="eb">PARTNER PROGRAM</div><h2>다움과 함께하는 네 가지 방법</h2></div>
     <div class="track">${[['맞춤 노출 광고', '그 고객의 스킨코드 기준 점수를 넘은 제품만 노출한다', '성과에 따라 비용(클릭, 구매)'], ['코드 시딩', '신제품에 맞는 스킨코드 고객에게 체험 제품을 연결한다', '캠페인 단위 비용'], ['다움 리포트', '코드별 관심 성분, 트러블 성분, 탐색 흐름을 익명 집계로 제공한다', '월 구독'], ['함께 만드는 제품', '코드 방 고객과 콘셉트 테스트부터 공동 기획한다', '프로젝트 단위 계약']].map(([t, d, m], i) => `<div class="pc"><small>0${i + 1}</small><b>${t}</b><span>${d}</span><em>${m}</em></div>`).join('')}<div class="pc note"><b>고객은 무료</b><span>구매로 이어지면 제휴 판매 수수료</span></div></div></div></section>
   <section class="pt-sec rv pt-ad"><div class="eb">AD PRINCIPLE</div><h2>광고도 같은 기준을 통과해야 보인다</h2>
-    <div class="adv"><div class="ads"><span class="f">광고 A<b>${adFail[0]}점</b></span><span class="pass">광고 B<b>${adPass}점</b></span><span class="f">광고 C<b>${adFail[1]}점</b></span></div><div class="gate">OSPW 기준선 70점</div><div class="why">OSPW 기준 ${adPass}점이라 보여드려요</div></div>
+    <div class="adv"><div class="ads"><span class="f">광고 A<b>${adFail[0]}점</b></span><span class="pass">광고 B<b>${adPass}점</b></span><span class="f">광고 C<b>${adFail[1]}점</b></span></div><div class="gate">OSPW 기준선 · ${adCat} 상위 30% (${adCut}점)</div><div class="why">OSPW 기준 ${adPass}점, ${adCat} 상위 30% 안이라 보여드려요</div></div>
     <p class="body">기준을 넘지 못한 광고는 보이지 않는다. 보이는 광고에는 그 이유가 함께 붙는다. 그래서 다움의 광고는 추천의 신뢰를 깨지 않는다.</p><p class="src">실제 DB 제품의 OSPW 점수, 브랜드명은 가명</p></section>
   <section class="pt-sec rv pt-cycle"><div class="eb">상생구조</div><h2>고객의 기록이,<br>고객에게 맞는 제품으로 돌아온다</h2>
     <div class="cyc"><div class="ring">${['고객의 기록', '익명 집계', '브랜드 인사이트', '맞춤 제품', '더 맞는 선택'].map((t, i) => `<span style="--i:${i}">${t}</span>`).join('')}<b>상생</b></div>

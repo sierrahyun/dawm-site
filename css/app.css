@@ -79,7 +79,7 @@ body.member .chip.on{color:#fff}
 .tag.good{background:#E7F1EA;color:#2F6A49}
 .tag.warn{background:#FBE9DF;color:#9A4320}
 .tag.gold{background:#F5E6CD;color:#7A5426}
-.tag.ad{background:#0F4C4A;color:#D7F06A}
+.tag.ad{background:#EEEBE8;color:#4A4440;border:1px dashed #B9B2AC}
 .pill-tabs{display:flex;gap:6px;flex-wrap:wrap}
 
 /* ---------- sunlight motion ---------- */
@@ -259,8 +259,8 @@ textarea.input{height:auto;padding:12px 16px;resize:vertical;min-height:90px}
 .popup{position:fixed;right:24px;bottom:24px;z-index:60;width:min(360px,calc(100vw - 32px));border-radius:24px;padding:22px;animation:popin .6s cubic-bezier(.2,.8,.2,1) both;box-shadow:0 24px 60px rgba(30,25,20,.22)}
 .popup .x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.6)}
 .popup.diag{background:#FFFDF8;border:1px solid var(--line)}
-.popup.ad{background:#0F4C4A;color:#EAF3E6;left:24px;right:auto}
-.popup.ad .btn{background:#D7F06A;color:#0F4C4A;border-color:#D7F06A}
+.popup.ad{background:#2A2624;color:#F4F1EE;left:24px;right:auto}
+.popup.ad .btn{background:#fff;color:#2A2624;border-color:#fff}
 .modalbg{position:fixed;inset:0;z-index:70;background:rgba(30,24,18,.35);display:flex;align-items:center;justify-content:center;padding:16px;animation:fadein .25s}
 .modal{width:min(560px,100%);max-height:86vh;overflow:auto;background:var(--bg);border-radius:26px;padding:24px;animation:popin .4s cubic-bezier(.2,.8,.2,1) both}
 .toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:28px;z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}

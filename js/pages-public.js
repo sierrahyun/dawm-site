@@ -505,7 +505,7 @@ route('product', (v, id) => {
       <div class="card" style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:${(CAT_COLOR[p.cat] || CAT_COLOR['크림'])[0]}">${bottle(p.cat, p.texture, p.id).replace('class="pvis"', 'class="pvis" style="width:70%;height:70%;background:none"')}</div>
       <div><div class="muted">${esc(p.brand)} · ${esc(p.company)}</div><h1 class="h1" style="font-size:clamp(24px,3vw,34px)">${esc(p.name)}</h1>
         <div style="margin:8px 0 16px">${esc(p.cat)} · ${esc(p.texture)} · ${esc(p.vol)} · <b>${won(p.price)}</b> <span class="muted small">(참고가)</span></div>
-        ${a ? `<div class="card" style="display:flex;gap:18px;align-items:center;background:var(--soft)"><div class="score" style="min-width:86px"><b class="${scClass(a.score)}" style="font-size:40px">${a.score}</b><span>${code} 다움 점수</span></div>
+        ${a ? `<div class="card" style="display:flex;gap:18px;align-items:center;background:var(--soft)"><div class="score" style="min-width:86px"><b class="${scClass(a.score)}" style="font-size:40px">${a.score}</b><span>${code} 다움 점수</span>${(() => { const r = catRank(p, code); return `<span class="small muted" style="display:block;margin-top:2px">${esc(r.label)}</span>`; })()}</div>
           <div class="small">${a.good.length ? `<div><b>잘 맞는 이유</b> · ${a.good.slice(0, 4).map(g => esc(g.ing.ko.split('(')[0])).join(', ')}</div>` : ''}${a.warn.length ? `<div style="margin-top:4px"><b style="color:var(--warn)">주의할 점</b> · ${a.warn.slice(0, 4).map(g => esc(g.ing.ko.split('(')[0])).join(', ')}</div>` : ''}${a.personal.length ? `<div style="margin-top:4px"><b style="color:var(--warn)">내 서랍 기록</b> · 안 맞았던 제품의 의심 성분(${a.personal.map(x => esc(x.ko.split('(')[0])).join(', ')})이 들어 있어요</div>` : ''}${tasteHTML(a)}${me() && myCode() && !me().taste ? `<div style="margin-top:6px"><a href="#taste" class="muted">사용감·향 취향도 점수에 반영하기 →</a></div>` : ''}</div></div>`
           : `<div class="card" style="background:var(--soft)"><b>내 피부 기준 점수 보기</b><p class="small muted" style="margin:4px 0 10px">진단하면 자동으로 보여요. 지금은 피부타입을 골라 미리 볼 수 있어요.</p><select class="input" id="pcode" style="max-width:240px"><option value="">피부타입 선택</option>${Object.keys(D.sc.names).map(c => `<option>${c}</option>`).join('')}</select></div>`}
         ${me() && myCode() ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn ${onShelf ? '' : 'gold'}" data-act="toshelf" data-id="${p.id}">${onShelf ? '선반에 있어요 ✓' : '내 선반에 담기'}</button><button class="btn" data-act="todrawer" data-id="${p.id}">안 맞았어요</button><a class="btn" href="#naum" data-act="asknaum" data-q="${esc(p.tag)} 나한테 맞을까?">나움에게 묻기</a></div>` : ''}
@@ -658,24 +658,36 @@ const ADS = [
   { pid: 'estra-uv365-mineral', bid: 640, copy: '장벽 성분을 담은 무기자차' },
   { pid: 'clio-mesh-glow-cushion', bid: 720, copy: '히알루론산 7종 글로우 쿠션' }
 ];
-const AD_MIN = 70;
+const AD_MIN = 70, AD_TOP = 0.3;   // 광고는 '70점 이상'에 더해 '내 코드 기준 같은 카테고리 상위 30%' 안에 들어야 보여요
+/* 같은 카테고리 안에서 내 코드 기준 순위 (점수 엔진은 그대로, 비교만 상대적으로) */
+function catRank(p, code) {
+  const L = D.prod.filter(q => q.cat === p.cat).map(q => ({ id: q.id, s: productScore(q, code) })).sort((a, b) => b.s - a.s);
+  const me = productScore(p, code), rank = L.filter(x => x.s > me).length + 1, tie = L.filter(x => x.s === me).length;
+  const cut = L[Math.max(0, Math.ceil(L.length * AD_TOP) - 1)].s;
+  return { rank, n: L.length, cut, score: me, tie, label: `${p.cat} ${L.length}개 중 ${tie > 1 ? '공동 ' : ''}${rank}위` };
+}
+function adGate(x, code, sus) {
+  const r = catRank(x.p, code);
+  return { r, ok: x.an.score >= AD_MIN && r.score >= r.cut && !x.p.ing.some(i => sus.has(i)) };
+}
 function pickAd(code, filter) {
   if (!code) return null;
   const sus = suspects();
-  const c = ADS.map(a => { const p = D.prodById[a.pid]; const an = analyze(p.ing, code, { prod: p }); return { ...a, p, an, rank: a.bid * an.score / 100 }; })
-    .filter(x => (!filter || filter(x.p)) && x.an.score >= AD_MIN && !x.p.ing.some(i => sus.has(i)) && !st().shelf.some(s => s.pid === x.pid) && !(st().mutedAds || []).includes(x.p.brand))
-    .sort((a, b) => b.rank - a.rank);
-  return c[0] || null;
+  const all = ADS.filter(a => D.prodById[a.pid]).map(a => { const p = D.prodById[a.pid]; const an = analyze(p.ing, code, { prod: p }); return { ...a, p, an, rank: a.bid * an.score / 100 }; })
+    .filter(x => (!filter || filter(x.p)) && !st().shelf.some(s => s.pid === x.pid) && !(st().mutedAds || []).includes(x.p.brand));
+  const pass = all.filter(x => adGate(x, code, sus).ok).sort((a, b) => b.rank - a.rank);
+  if (pass[0]) pass[0].hidden = all.length - pass.length;
+  return pass[0] || null;
 }
 function adSlot(code, filter) {
   const a = pickAd(code, filter); if (!a) return '';
-  return `<div class="adslot"><div class="adhead"><span class="tag ad">AD</span><span class="small muted">${esc(a.p.brand)} 후원 · ${code} 적합도 기준을 통과한 광고예요</span><button class="adwhy" data-act="adwhy" data-pid="${a.pid}">왜 보이나요?</button></div>
+  return `<div class="adslot"><div class="adhead"><span class="tag ad">AD</span><span class="small muted">${esc(a.p.brand)} 후원 · ${code} 기준 같은 카테고리 상위 30%를 통과한 광고예요${a.hidden ? ` · 기준을 못 넘어 가려진 광고 ${a.hidden}건` : ''}</span><button class="adwhy" data-act="adwhy" data-pid="${a.pid}">왜 보이나요?</button></div>
     ${prodRow(a.p, null, code, `<span class="tag gold">${esc(a.copy)}</span>`)}</div>`;
 }
 act('adwhy', a => {
-  const code = myCode(), ad = ADS.find(x => x.pid === a.dataset.pid), p = D.prodById[ad.pid], an = analyze(p.ing, code, { prod: p });
+  const code = myCode(), ad = ADS.find(x => x.pid === a.dataset.pid), p = D.prodById[ad.pid], an = analyze(p.ing, code, { prod: p }), cr = catRank(p, code);
   modal(`<span class="tag ad">AD</span><h3 class="h2" style="margin:12px 0 6px">왜 이 광고가 보이나요?</h3>
-   <div class="adcheck"><div><b>✓</b> ${code} 다움 점수 <b class="${scClass(an.score)}">${an.score}</b> · 노출 기준 ${AD_MIN}점 이상</div>
+   <div class="adcheck"><div><b>✓</b> ${code} 다움 점수 <b class="${scClass(an.score)}">${an.score}</b> · ${esc(cr.label)} (노출 기준: 같은 카테고리 상위 30%, ${cr.cut}점 이상)</div>
    <div><b>✓</b> 내 서랍(안 맞았던 제품)의 의심 성분이 들어 있지 않아요</div>
    <div><b>✓</b> 이미 선반에 있는 제품이 아니에요</div>
    <div><b>·</b> 잘 맞는 이유: ${an.good.slice(0, 3).map(g => esc(g.ing.ko.split('(')[0])).join(', ') || '-'}</div>
