@@ -44,7 +44,7 @@ function stepsHTML(L) {
 function memberHome(v) {
   const u = me(), code = u.code, t = TOD[tod()];
   const shelfIds = new Set(st().shelf.map(s => s.pid));
-  const picks = D.prod.filter(p => !shelfIds.has(p.id)).map(p => ({ p, s: productScore(p, code) })).sort((a, b) => b.s - a.s).slice(0, 4);
+  const picks = (() => { const all = D.prod.filter(p => !shelfIds.has(p.id) && p.cat !== '의약품').map(p => ({ p, s: productScore(p, code) })).sort((a, b) => b.s - a.s || b.p.pop - a.p.pop), seenCat = new Set(), out = []; all.forEach(x => { if (out.length < 4 && !seenCat.has(x.p.cat)) { seenCat.add(x.p.cat); out.push(x); } }); return out; })();   // 카테고리가 겹치지 않게 4개
   const yesterday = st().shelf.find(s => s.pid === 'estra-hydro-soothing') ? '하이드로 수딩크림' : (itemInfo(st().shelf[0]) || {}).name;
   const posts = D.com.rooms.flatMap(r => r.msgs.map(m => ({ r, m }))).filter(x => x.m[1] === code).slice(0, 4);
   v.innerHTML = `
@@ -83,13 +83,29 @@ function weekDays() {
 }
 FORMS.ask = (f, fd) => { const q = (fd.get('q') || '').trim(); if (q) UI.pendingAsk = q; go('naum'); };
 act('asknaum', a => { UI.pendingAsk = a.dataset.q; });
-act('fb', a => { st().condition[todayStr()] = a.dataset.v === '안 맞았어요' ? '붉음' : '편안'; S.save(); toast(a.dataset.v === '안 맞았어요' ? '기록했어요. 서랍에 넣을지 나움이 물어볼게요' : '기록했어요. 고마워요!'); a.closest('.fbk').style.display = 'none'; });
+act('fb', a => {
+  const bad = a.dataset.v === '안 맞았어요';
+  st().condition[todayStr()] = bad ? '붉음' : '편안'; S.save(); a.closest('.fbk').style.display = 'none';
+  if (bad) { toast('기록했어요. 안 맞았던 제품을 서랍에 넣으면 의심 성분이 점수에 반영돼요'); modal(pickerHTML('drawer'), () => bindPicker('drawer')); }
+  else toast('기록했어요. 고마워요!');
+});
+/* 서랍 기록 전후로 점수가 얼마나 바뀌었는지 보여줘요 */
+function scoreSnap() { const c = myCode(), m = {}; if (c) D.prod.forEach(p => { m[p.id] = productScore(p, c); }); return m; }
+function impactMsg(before, oldSus, sus) {
+  const after = scoreSnap(), now = suspects(), add = [...now].filter(x => !oldSus.has(x));
+  const nm = id => esc((D.ingById[id] ? D.ingById[id].ko : id).split('(')[0]);
+  if (!sus.length) return '서랍에 기록했어요. 이 제품에선 뚜렷한 의심 성분을 못 찾았어요. 어떤 점이 안 맞았는지 메모를 남기면 나움이 참고해요';
+  if (!add.length) return `서랍에 기록했어요. 의심 성분(${sus.slice(0, 3).map(nm).join('·')})은 이미 모든 점수에 반영돼 있어요`;
+  const hit = D.prod.filter(p => add.some(x => p.ing.includes(x)) && !st().drawer.some(d => d.pid === p.id)).length;
+  const inDrawer = new Set(st().drawer.map(d => d.pid)); let ex = null; Object.keys(after).forEach(id => { if (inDrawer.has(id)) return; const d = (before[id] ?? after[id]) - after[id]; if (d > 0 && (!ex || d > ex.d)) ex = { id, d }; });
+  return `서랍에 기록했어요. 새 의심 성분 ${add.map(nm).join('·')}이(가) 든 제품 ${hit}개에 감점을 반영했어요${ex ? ` · 예: ${esc(D.prodById[ex.id].name)} ${before[ex.id]}→${after[ex.id]}` : ''}`;
+}
 
 /* ================= MY ROOM ================= */
 const WIDGETS = {
   naum: { t: '나움 한마디', r: () => `<div style="display:flex;gap:12px;align-items:flex-start"><span class="orb" style="width:40px;height:40px"></span><p style="margin:0">${esc(naumLine())}</p></div><a class="btn sm" href="#naum" style="margin-top:14px">나움과 이야기하기</a>` },
   tonight: { t: '오늘 밤 루틴', r: () => stepsHTML(routineSteps('PM')) },
-  retinol: { t: '레티놀 캘린더', r: () => `<p class="small muted" style="margin:0 0 10px">요일을 눌러 레티놀 바르는 밤을 정해요</p><div class="cal">${weekDays().map(d => `<button data-act="retday" data-k="${d.k}" class="${d.ret ? 'ret' : ''} ${d.today ? 'today' : ''}" aria-pressed="${d.ret}">${d.dow}<br>${d.ret ? 'R' : '쉼'}</button>`).join('')}</div><p class="small" style="margin:12px 0 0">${isRetinolDay() ? '오늘은 <b>레티놀 데이</b>' : '오늘은 <b>쉬는 날</b>'} · 주 ${st().retinolDays.length}회${st().retinolDays.length > 3 ? ' <span class="tag warn">민감(S)이라 주 2~3회 권장</span>' : ''}</p>` },
+  retinol: { t: '레티놀 캘린더', r: () => `<p class="small muted" style="margin:0 0 10px">요일을 눌러 레티놀 바르는 밤을 정해요</p><div class="cal">${weekDays().map(d => `<button data-act="retday" data-k="${d.k}" class="${d.ret ? 'ret' : ''} ${d.today ? 'today' : ''}" aria-pressed="${d.ret}">${d.dow}<br>${d.ret ? 'R' : '쉼'}</button>`).join('')}</div><p class="small" style="margin:12px 0 0">${isRetinolDay() ? '오늘은 <b>레티놀 데이</b>' : '오늘은 <b>쉬는 날</b>'} · 주 ${st().retinolDays.length}회${st().retinolDays.length > 3 ? ` <span class="tag warn">${sensS() ? '민감(S)이라' : '처음엔'} 주 2~3회 권장</span>` : ''}</p>` },
   shelf: { t: '선반 · 지금 쓰는 제품', r: () => st().shelf.map((s, k) => { const i = itemInfo(s); if (!i) return ''; const sc = s.pid ? productScore(i.p, myCode()) : null; return `<div class="shelf-item">${bottle(i.cat, i.tex, i.p && i.p.id).replace('pvis', 'mini')}<a ${s.pid ? `href="#product-${s.pid}"` : `href="#ing-${(s.ing || [])[0]}"`} style="flex:1;min-width:0;text-decoration:none"><span class="small muted">${esc(i.brand)}${i.sub ? ' · ' + esc(i.sub) : ''}</span><br><b style="font-size:14px">${esc(i.name)}</b> <span class="tag">${esc(s.when || '')}</span>${s.cat === '의약품' ? ' <span class="tag warn">의약품</span>' : ''}</a>${sc != null ? `<b class="${scClass(sc)}" style="font-size:15px">${sc}</b>` : ''}<button class="rbtn" style="width:32px;height:32px" data-act="unshelf" data-k="${k}" aria-label="${esc(i.name)} 선반에서 빼기">${ICON.x}</button></div>`; }).join('') + `<button class="btn sm" data-act="addshelf" style="margin-top:10px">+ 제품 담기</button>` },
   drawer: { t: '서랍 · 안 맞았던 제품', r: () => st().drawer.map((s, k) => { const i = itemInfo(s); if (!i) return ''; return `<div class="shelf-item" style="align-items:flex-start">${bottle(i.cat, i.tex, i.p && i.p.id).replace('pvis', 'mini')}<span style="flex:1;min-width:0"><b style="font-size:14px">${esc(i.name)}</b> <span class="small muted">${esc(i.brand)}</span><br><span class="small">${esc(s.note || '')}</span><br>${(s.sus || []).map(id => `<a class="tag warn" href="#ing-${id}">의심 · ${esc(D.ingById[id].ko.split('(')[0])}</a>`).join(' ')}</span><button class="rbtn" style="width:32px;height:32px" data-act="undrawer" data-k="${k}" aria-label="기록 지우기">${ICON.x}</button></div>`; }).join('') + `<p class="small muted" style="margin:8px 0 0">의심 성분은 모든 제품 점수에 반영돼요.</p><button class="btn sm" data-act="adddrawer" style="margin-top:8px">+ 안 맞았던 제품 기록</button>` },
   diary: { t: '나이트 리추얼 · 감사 일기', r: () => { const today = st().diary.find(d => d.d === todayStr()); return `<form data-form="diary"><label class="sr" for="dtx">오늘 감사한 일</label><textarea id="dtx" name="t" class="input" placeholder="오늘 고마웠던 일 하나를 적어요">${today ? esc(today.t) : ''}</textarea><button class="btn sm gold" style="margin-top:8px">${today ? '고쳐 쓰기' : '저장'}</button></form>${st().diary.filter(d => d.d !== todayStr()).slice(0, 2).map(d => `<p class="small" style="margin:10px 0 0"><span class="muted">${d.d.slice(5)}</span> ${esc(d.t)}</p>`).join('')}`; } },
@@ -104,6 +120,7 @@ route('myroom', v => {
   const T = TOD[tod()], L = st().layout;
   const hidden = Object.keys(WIDGETS).filter(id => !L.some(w => w.id === id));
   v.innerHTML = `<section class="blk" style="padding-top:20px"><div class="wrap">
+    ${st().seen.roomnote ? '' : `<div class="roomnote"><span><b>체험 계정 안내</b> · 이 방에는 가상 사용자 ‘${esc(me().name)}’의 3주치 기록이 미리 담겨 있어요. 선반·서랍을 바꾸면 모든 점수가 바로 다시 계산돼요.</span><button class="btn sm" data-act="closepop" data-k="roomnote">알겠어요</button></div>`}
     <div class="room-hero" style="background:${T.bg};--rfg:${T.fg}">
       <div class="bgimg" style="${img('myroom-' + tod(), 'none')};background-size:cover"></div>
       ${T.beam ? `<div class="beam leaf" style="background:${T.beam}"></div>` : ''}${T.lamp ? '<div class="lamp"></div>' : ''}<div class="scrim"></div>
@@ -174,7 +191,7 @@ function guessSuspects(ids) {
 act('pick', a => {
   const p = D.prodById[a.dataset.id];
   if (a.dataset.kind === 'shelf') { if (!st().shelf.some(s => s.pid === p.id)) st().shelf.push({ pid: p.id, when: p.cat === '선케어' || p.cat === '색조' ? 'AM' : 'AM·PM' }); toast(`${p.name} 을(를) 선반에 담았어요`); }
-  else { st().drawer.push({ pid: p.id, note: '', sus: guessSuspects(p.ing) }); st().shelf = st().shelf.filter(s => s.pid !== p.id); toast('서랍에 기록했어요. 의심 성분을 점수에 반영할게요'); }
+  else { const b0 = scoreSnap(), s0 = suspects(); st().drawer.push({ pid: p.id, note: '', sus: guessSuspects(p.ing) }); st().shelf = st().shelf.filter(s => s.pid !== p.id); S.save(); toast(impactMsg(b0, s0, st().drawer[st().drawer.length - 1].sus || []), 5200); }
   S.save(); closeModal(); render();
 });
 FORMS.custom = (f, fd) => {
@@ -184,7 +201,7 @@ FORMS.custom = (f, fd) => {
   S.save(); closeModal(); render(); toast(ids.length ? `성분 ${ids.length}개를 인식했어요` : '추가했어요');
 };
 act('toshelf', a => { const id = a.dataset.id; if (!st().shelf.some(s => s.pid === id)) { st().shelf.push({ pid: id, when: 'AM·PM' }); S.save(); toast('선반에 담았어요'); render(); } });
-act('todrawer', a => { const p = D.prodById[a.dataset.id]; st().drawer.push({ pid: p.id, note: '', sus: guessSuspects(p.ing) }); st().shelf = st().shelf.filter(s => s.pid !== p.id); S.save(); toast('서랍에 기록했어요'); render(); });
+act('todrawer', a => { const p = D.prodById[a.dataset.id]; const b0 = scoreSnap(), s0 = suspects(); st().drawer.push({ pid: p.id, note: '', sus: guessSuspects(p.ing) }); st().shelf = st().shelf.filter(s => s.pid !== p.id); S.save(); toast(impactMsg(b0, s0, st().drawer[st().drawer.length - 1].sus || []), 5200); render(); });
 
 /* ================= ROUTINE ================= */
 route('routine', v => {
@@ -195,7 +212,7 @@ route('routine', v => {
       <div class="card"><h2 class="h2" style="font-size:17px;margin-bottom:6px">아침</h2>${stepsHTML(routineSteps('AM'))}</div>
       <div class="card"><h2 class="h2" style="font-size:17px;margin-bottom:6px">오늘 밤 <span class="tag ${isRetinolDay() ? 'gold' : ''}">${isRetinolDay() ? '레티놀 데이' : '쉬는 날'}</span></h2>${stepsHTML(routineSteps('PM'))}</div>
       <div class="card"><h2 class="h2" style="font-size:17px;margin-bottom:10px">레티놀 캘린더</h2>${WIDGETS.retinol.r()}
-        ${ointment() ? `<div class="card" style="margin-top:14px;background:var(--soft);padding:14px"><b class="small">${esc(ointment().name)}와 레티놀을 함께 쓰는 중</b><p class="small" style="margin:4px 0 0">둘 다 쓸 수는 있지만 같은 밤에 겹치면 민감(S) 피부는 따가움이 커질 수 있어요. 레티놀 데이엔 아젤리아를 아침에만 바르는 식으로 나눠요. 의사·약사 안내와 설명서가 우선이에요.</p></div>` : ''}</div>
+        ${ointment() ? `<div class="card" style="margin-top:14px;background:var(--soft);padding:14px"><b class="small">${esc(ointment().name)}와 레티놀을 함께 쓰는 중</b><p class="small" style="margin:4px 0 0">둘 다 쓸 수는 있지만 같은 밤에 겹치면 ${sensS() ? '민감(S) 피부는' : '처음 몇 주는'} 따가움이 커질 수 있어요. 레티놀 데이엔 아젤리아를 아침에만 바르는 식으로 나눠요. 의사·약사 안내와 설명서가 우선이에요.</p></div>` : ''}</div>
     </div><p class="small muted" style="margin-top:14px">루틴은 My room 선반의 제품과 사용 시간으로 자동으로 짜여요. 선반을 바꾸면 루틴도 바뀌어요.</p></div></section>`;
 });
 
@@ -422,6 +439,10 @@ function findProduct(q) {
   return D.prod.filter(p => qq.includes(n(p.tag)) || qq.includes(n(p.name)) || (n(p.name).length > 4 && qq.includes(n(p.name).slice(0, 5))))
     .sort((a, b) => n(b.tag).length - n(a.tag).length)[0];
 }
+const sensS = () => (myCode() || '').includes('S');
+const CATQ = [[/선크림|선케어|자외선|선젤|선스틱|선 스틱/, '선케어'], [/클렌징|클렌저|세안|폼클|오일클/, '클렌징'], [/토너|패드/, '토너·패드'], [/세럼|앰플|에센스/, '앰플·세럼'], [/쿠션|틴트|파운데이션|컨실러|립|색조/, '색조'], [/크림|로션|보습/, '크림']];
+const catOfQ = q => { const m = CATQ.find(([re]) => re.test(q)); return m ? m[1] : null; };
+const brandsInQ = q => { const T = q.replace(/\s/g, '').toLowerCase(); return [...new Set(D.prod.map(p => p.brand))].filter(b => T.includes(b.replace(/\s/g, '').toLowerCase()) || (BRAND_EN[b] && T.includes(BRAND_EN[b]))); };
 function naumReply(q) {
   const code = myCode(), name = me().name;
   const parsed = parseIngredients(q);
@@ -441,23 +462,29 @@ function naumReply(q) {
     return { w: 'naum', t, card: verdictCard(p.name, a) + `<a class="btn sm" style="margin-top:8px" href="#product-${p.id}">전성분 보기</a>` };
   }
   if (/연고|아젤리아|아젤라|여드름약/.test(q) || (/레티놀/.test(q) && /같이|함께|겹/.test(q))) {
-    return { w: 'naum', t: `${name}님 선반의 여드름 연고는 아젤리아(아젤라익애씨드 20%)예요. 레티노이드는 아니라서 레티놀과 함께 써도 되는 조합이에요. 다만 둘 다 초반에 따끔·건조감이 올 수 있어서, 민감(S) 피부는 시간을 나누는 게 편해요.\n\n· 레티놀 데이(${st().retinolDays.map(k => DOW[k]).join('·')}요일): 아젤리아는 아침, 레티놀은 밤\n· 쉬는 날: 아젤리아 아침·저녁, 트러블·붉은 부위에 얇게\n· 아침엔 무기자차 선크림 꼭\n\n따가움이 일주일 넘게 가거나 붓고 화끈거리면 사용을 멈추고 의사·약사에게 확인해 주세요. 설명서와 처방 안내가 가장 우선이에요.` };
+    return { w: 'naum', t: `${name}님 선반의 여드름 연고는 아젤리아(아젤라익애씨드 20%)예요. 레티노이드는 아니라서 레티놀과 함께 써도 되는 조합이에요. 다만 둘 다 초반에 따끔·건조감이 올 수 있어서, ${sensS() ? '민감(S) 피부는' : '저항성(R) 피부라도 처음 2주는'} 시간을 나누는 게 편해요.\n\n· 레티놀 데이(${st().retinolDays.map(k => DOW[k]).join('·')}요일): 아젤리아는 아침, 레티놀은 밤\n· 쉬는 날: 아젤리아 아침·저녁, 트러블·붉은 부위에 얇게\n· 아침엔 무기자차 선크림 꼭\n\n따가움이 일주일 넘게 가거나 붓고 화끈거리면 사용을 멈추고 의사·약사에게 확인해 주세요. 설명서와 처방 안내가 가장 우선이에요.` };
   }
   if (/루틴|나이트|저녁|밤/.test(q)) {
     const L = routineSteps('PM');
     return { w: 'naum', t: `오늘은 ${isRetinolDay() ? '레티놀 데이' : '레티놀 쉬는 날'}이에요. 선반 기준으로 짜봤어요.\n\n` + L.map((x, i) => `${i + 1}. ${x.name} — ${x.note}`).join('\n') };
   }
   if (/아침/.test(q)) { const L = routineSteps('AM'); return { w: 'naum', t: '아침 루틴이에요.\n\n' + L.map((x, i) => `${i + 1}. ${x.name} — ${x.note}`).join('\n') }; }
-  if (/레티놀/.test(q)) return { w: 'naum', t: `지금은 주 ${st().retinolDays.length}회(${st().retinolDays.map(k => DOW[k]).join('·')})로 잡혀 있어요. 민감(S) 피부는 0.1% 이하로 주 2~3회가 무난해요. 따가움이 3일 넘게 가면 하루 더 쉬어요. My room 레티놀 캘린더에서 요일을 바꿀 수 있어요.` };
+  if (/레티놀/.test(q)) return { w: 'naum', t: `지금은 주 ${st().retinolDays.length}회(${st().retinolDays.map(k => DOW[k]).join('·')})로 잡혀 있어요. ${sensS() ? '민감(S) 피부는 0.1% 이하로 주 2~3회가 무난해요.' : '저항성(R) 피부라도 처음 2주는 주 2~3회로 시작해서 늘려요.'} 따가움이 3일 넘게 가면 하루 더 쉬어요. My room 레티놀 캘린더에서 요일을 바꿀 수 있어요.` };
   if (/붉|홍조|따가|화끈|가려/.test(q)) {
-    const soothe = st().shelf.map(itemInfo).filter(i => i && i.p && i.p.ing.some(x => ['panthenol', 'madecassoside', 'beta-glucan', 'allantoin'].includes(x))).map(i => i.name);
+    const soothe = st().shelf.map(itemInfo).filter(i => i && i.p && !['선케어', '색조', '클렌징'].includes(i.p.cat) && i.p.ing.some(x => ['panthenol', 'madecassoside', 'beta-glucan', 'allantoin'].includes(x)) && !['retinoid', 'exfoliant', 'vitc', 'bpo'].some(k => actives(i.p.ing).has(k))).map(i => i.name);
     return { w: 'naum', t: `붉어짐이 잦다면 며칠은 '빼기'부터 해요.\n· 레티놀·각질 제거는 잠시 쉬기\n· 향료·에센셜오일 든 제품 멈추기 (서랍 기록에도 있었어요)\n· 진정 성분 위주로: ${soothe.length ? soothe.join(', ') : '판테놀·병풀 성분 제품'}\n· 뜨거운 물 세안 피하기\n\n일주일 넘게 계속되거나 붓고 화끈거리면 피부과 진료를 받아 보세요. 오늘 컨디션은 My room에 기록해 둘게요.` };
   }
-  if (/선크림|자외선|선케어|추천/.test(q)) {
-    const cat = /선/.test(q) ? '선케어' : null;
-    const L = D.prod.filter(p => (!cat || p.cat === cat || p.ing.includes('zinc-oxide')) && !st().shelf.some(s => s.pid === p.id)).map(p => ({ p, a: analyze(p.ing, code, { prod: p }) })).sort((a, b) => b.a.score - a.a.score).slice(0, 3);
+  const qb = brandsInQ(q), qc = catOfQ(q);
+  if (qb.length) {   // 브랜드를 말했으면 그 브랜드 제품을 먼저 찾아요 (예: "달바 선크림")
+    const L = D.prod.filter(p => qb.includes(p.brand) && (!qc || p.cat === qc));
+    if (L.length === 1) return buyReply(L[0]);
+    if (L.length > 1 && L.length <= 6) return { w: 'naum', t: `${qb.join('·')} 제품 중 어떤 거예요?`, card: `<div class="cands">${L.map(p => `<button class="cand" data-act="buypick" data-id="${p.id}">${bottle(p.cat, p.texture, p.id)}<span><small>${esc(p.brand)}</small><b>${esc(p.name)}</b></span></button>`).join('')}<button class="cand none" data-act="buynone">목록에 없어요</button></div>` };
+  }
+  if (/추천|뭐가 좋|뭘 써|뭐 써|골라/.test(q) || qc === '선케어') {
+    const cat = qc;
+    const L = D.prod.filter(p => (!cat || p.cat === cat) && !st().shelf.some(s => s.pid === p.id)).map(p => ({ p, a: analyze(p.ing, code, { prod: p }) })).sort((a, b) => b.a.score - a.a.score).slice(0, 3);
     const ad = pickAd(code, p => !cat || p.cat === cat);
-    return { w: 'naum', t: `${code} 기준 지금 선반에 없는 제품 중 점수가 높은 순이에요.${ad ? ' 마지막 하나는 광고인데, 같은 기준을 통과한 것만 보여드려요.' : ''}`, card: L.map(x => `<a class="verdict" style="display:flex;gap:10px;align-items:center;text-decoration:none" href="#product-${x.p.id}"><b class="${scClass(x.a.score)}" style="font-size:22px">${x.a.score}</b><span><span class="small muted">${esc(x.p.brand)}</span><br><b class="small">${esc(x.p.name)}</b></span></a>`).join('') + (ad && !L.some(x => x.p.id === ad.pid) ? `<div class="verdict" style="display:flex;gap:10px;align-items:center"><span class="tag ad">AD</span><a href="#product-${ad.pid}" style="flex:1;text-decoration:none"><span class="small muted">${esc(ad.p.brand)} 후원 · 적합도 ${ad.an.score}</span><br><b class="small">${esc(ad.p.name)}</b></a><button class="adwhy" data-act="adwhy" data-pid="${ad.pid}">왜?</button></div>` : '') };
+    return { w: 'naum', t: `${code} 기준으로, 지금 선반에 없는 ${cat || '제품'} 중 점수가 높은 순이에요.${ad ? ' 마지막 하나는 광고인데, 같은 기준을 통과한 것만 보여드려요.' : ''}`, card: L.map(x => `<a class="verdict" style="display:flex;gap:10px;align-items:center;text-decoration:none" href="#product-${x.p.id}"><b class="${scClass(x.a.score)}" style="font-size:22px">${x.a.score}</b><span><span class="small muted">${esc(x.p.brand)}</span><br><b class="small">${esc(x.p.name)}</b></span></a>`).join('') + (ad && !L.some(x => x.p.id === ad.pid) ? `<div class="verdict" style="display:flex;gap:10px;align-items:center"><span class="tag ad">AD</span><a href="#product-${ad.pid}" style="flex:1;text-decoration:none"><span class="small muted">${esc(ad.p.brand)} 후원 · 적합도 ${ad.an.score}</span><br><b class="small">${esc(ad.p.name)}</b></a><button class="adwhy" data-act="adwhy" data-pid="${ad.pid}">왜?</button></div>` : '') };
   }
   const fm = matchText(q.replace(/사도\s*돼|살까|어때|맞을까|괜찮|추천|\?/g, ' ')), f0 = fm[0];
   if (f0 && f0.name >= .5 && f0.s >= .45 && (!fm[1] || f0.s - fm[1].s >= .06)) return buyReply(f0.p);

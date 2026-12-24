@@ -37,7 +37,7 @@ function shell() {
   const right = u
     ? `<div style="position:relative"><button class="iconbtn" data-act="noti" aria-label="알림">${ICON.bell}${u.code ? '<span class="dot"></span>' : ''}</button></div>
        <div style="position:relative"><button class="chipme" data-act="profile"><span class="ava" aria-hidden="true"></span>${esc(u.name)}${u.code ? ' · ' + u.code : ''}</button></div>`
-    : `<a href="#login" class="btn">로그인</a><a href="#login" class="btn dark hide-m">회원가입</a>`;
+    : `<a href="#login" class="btn">로그인</a><a href="#login" class="btn dark hide-m">체험 계정으로 시작</a>`;
   $('#top').innerHTML = `<div class="topbar">${top}</div>`;
   $('#hdr').innerHTML = `
   <div class="wrap hrow">
@@ -61,6 +61,7 @@ function render() {
   closeMenus();
   shell();
   const r = current();
+  if (UI.curRoute !== r) { UI.prevRoute = UI.curRoute || null; UI.curRoute = r; }
   let fn = routes[r];
   let arg = null;
   if (!fn) {
@@ -136,27 +137,31 @@ function notifications() {
 }
 
 /* ---------- popups ---------- */
+const POP_T = [];
+function popLater(fn, ms) { POP_T.push(setTimeout(fn, ms)); }
 function maybePopups(r) {
   $$('.popup').forEach(p => p.remove());
+  while (POP_T.length) clearTimeout(POP_T.pop());   // 화면을 옮길 때마다 예약된 팝업을 정리해서 겹쳐 뜨지 않게
   if (typeof NS !== 'undefined' && NS) return;   // 발표용 화면에서는 팝업 생략
   const seen = st().seen;
   if (r === 'admin') return;
-  if (!seen.guide) { setTimeout(() => { if (!st().seen.guide && !$('#mbg')) openGuide(); }, 500); return; }
+  if (!seen.guide) { popLater(() => { if (!st().seen.guide && !$('#mbg')) openGuide(); }, 500); return; }
   if (r === 'home' && !myCode() && !seen.diag) {
-    setTimeout(() => {
-      if (current() !== 'home' || myCode() || st().seen.diag) return;
+    popLater(() => {
+      if (current() !== 'home' || myCode() || st().seen.diag || $('.popup') || $('#mbg')) return;
       const p = document.createElement('div'); p.className = 'popup diag';
       p.innerHTML = `<button class="x" data-act="closepop" data-k="diag" aria-label="닫기">${ICON.x}</button>
         <div style="display:flex;gap:14px;align-items:center"><span class="orb" style="width:52px;height:52px"></span>
         <div><div class="serif" style="font-size:18px;color:#9A6F38">Nawoom is coming</div><b style="font-size:17px">진단하면 나움이 찾아와요</b></div></div>
-        <p class="muted" style="margin:12px 0 16px">16문항, 3분이면 내 스킨코드와 피부 수호천사 나움이 생겨요. 이후 모든 제품을 내 피부 기준으로 읽어줘요.</p>
+        <p class="muted" style="margin:12px 0 16px">16문항, 2~3분이면 내 스킨코드와 피부 수호천사 나움이 생겨요. 이후 모든 제품을 내 피부 기준으로 읽어줘요.</p>
         <a class="btn dark" style="width:100%" href="#${me() ? 'diagnosis' : 'login'}" data-act="closepop" data-k="diag">스킨코드 진단 시작</a>`;
       document.body.appendChild(p);
     }, 2500);
   }
-  if ((r === 'home' || r === 'ranking') && !seen.ad && !myCode()) {
-    setTimeout(() => {
-      if (st().seen.ad || !['home', 'ranking'].includes(current())) return;
+  let guided = false; try { guided = sessionStorage.getItem('dawm.guided') === '1'; } catch (e) { }
+  if ((r === 'home' || r === 'ranking') && !seen.ad && !myCode() && !guided) {   // 가이드를 본 세션에는 광고 팝업을 띄우지 않아요
+    popLater(() => {
+      if (st().seen.ad || !['home', 'ranking'].includes(current()) || $('.popup') || $('#mbg')) return;
       const p = document.createElement('div'); p.className = 'popup ad';
       p.innerHTML = `<button class="x" data-act="closepop" data-k="ad" aria-label="닫기">${ICON.x}</button>
         <span class="tag" style="background:#D7F06A;color:#0F4C4A">AD · 가상 브랜드</span>
@@ -185,7 +190,7 @@ function bindActions() {
 }
 /* ---------- visitor guide (first visit) ---------- */
 function openGuide() {
-  st().seen.guide = 1; S.save();
+  st().seen.guide = 1; S.save(); try { sessionStorage.setItem('dawm.guided', '1'); } catch (e) { }
   const logged = !!me(), coded = !!myCode();
   modal(`<div class="guide">
     <button class="x" data-act="guidedone" aria-label="닫기">${ICON.x}</button>
@@ -196,7 +201,7 @@ function openGuide() {
       <li><b>로그인 전, 자유롭게 둘러보기</b><span>랭킹, 성분사전, 피부타입 커뮤니티를 먼저 살펴보세요. 성분사전에서 ‘나이아신아마이드’를 검색하면 성분 관계망과 그 성분이 든 제품까지 이어져요.</span></li>
       <li><b>체험 계정으로 로그인</b><span>‘로그인’ 메뉴에서 아래 계정을 입력해 주세요.</span>
         <div class="g-acc"><span>아이디 <b>dawmtest</b></span><span>비밀번호 <b>dawmtest</b></span></div></li>
-      <li><b>스킨코드 진단 (16문항 · 약 3분)</b><span>진단을 마치면 메뉴와 색감이 바뀌고, 모든 제품 옆에 내 피부 점수가 붙어요.</span></li>
+      <li><b>스킨코드 진단 (16문항 · 약 2~3분)</b><span>진단을 마치면 메뉴와 색감이 바뀌고, 모든 제품 옆에 내 피부 점수가 붙어요.</span></li>
       <li><b>My room에서 나만의 화장대 꾸미기</b><span>쓰는 제품과 안 맞았던 제품을 선반에 담아 보세요. 기록할 때마다 점수가 다시 계산되고, 나움에게 “이거 사도 돼?”라고 물으면 내 선반을 기준으로 답해요.</span></li>
     </ol>
     <div class="g-btns">
@@ -213,12 +218,13 @@ act('guidelogin', () => {
   st().seen.guide = 1; S.save(); closeModal(); go('login');
   setTimeout(() => { const f = $('form'); if (!f) return; const i = f.querySelector('[name=id]'), p = f.querySelector('[name=pw]'); if (i) i.value = 'dawmtest'; if (p) p.value = 'dawmtest'; }, 120);
 });
-act('closepop', a => { st().seen[a.dataset.k] = 1; S.save(); a.closest('.popup') && a.closest('.popup').remove(); });
+act('closepop', a => { st().seen[a.dataset.k] = 1; S.save(); const box = a.closest('.popup, .roomnote'); box && box.remove(); });
+act('back', (a, e) => { e && e.preventDefault(); if (UI.prevRoute && UI.prevRoute !== current()) history.back(); else go('ranking'); });
 act('close', () => closeModal());
 act('noti', a => openMenu(a, notifications().map(([t, d]) => `<div class="noti"><b>${esc(t)}</b><span class="muted">${esc(d)}</span></div>`).join('')));
 act('profile', a => openMenu(a, `
   ${myCode() ? `<div class="noti"><b>${esc(me().name)} · ${myCode()}</b><span class="muted">${codeWords(myCode())} · ${typeName(myCode())}</span></div>` : ''}
   <a href="#myroom">My room</a><a href="#diagnosis">스킨코드 다시 진단</a>
   <button data-act="logout">로그아웃</button><button data-act="resetdemo" class="muted">데모 데이터 초기화</button>`));
-act('logout', () => { st().user = null; UI.unlocked = false; S.save(); toast('로그아웃했어요'); go('home'); });
+act('logout', () => { const u = st().user; if (u && u.code) st().lastUser = { code: u.code, answers: u.answers, diagnosedAt: u.diagnosedAt }; st().user = null; UI.unlocked = false; S.save(); toast('로그아웃했어요'); go('home'); });
 act('resetdemo', () => { S.reset(); UI.unlocked = false; toast('처음 상태로 돌아왔어요'); go('home'); });

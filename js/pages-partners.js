@@ -96,7 +96,7 @@ function ptPage(v, lite) {
     <div class="nums">${[[D.prod.length, '제품'], [D.ing.length, '성분'], [D.con.length, '성분 개념'], [PT_CODES.length, '스킨코드']].map(([n, t]) => `<div><b data-count="${n}">0</b><span>${t}</span></div>`).join('')}</div>
     <p class="body">사용성 테스트 결과를 반영해 진단 흐름과 성분사전을 개선했고, 지금도 데이터를 넓혀가고 있다.</p></section>
   <section class="pt-sec rv pt-road"><div class="eb">ROADMAP</div><h2>다움이 나아갈 길</h2>
-    <div class="road"><div class="line"><i></i></div>${[['2026 Q4', '서비스 배포', true], ['2027 상반기', '루틴 충돌 검사, 대체품 찾기, 브랜드 대시보드'], ['2027 하반기', '코드 시딩, 다움 리포트'], ['이후', '초개인화 맞춤형 화장품']].map(([t, d, now], i) => `<div class="ms${now ? ' now' : ''}" style="--i:${i}"><b>${t}</b><span>${d}</span></div>`).join('')}</div>
+    <div class="road"><div class="line"><i></i></div>${[['2026 Q4', '서비스 배포 · 나움 루틴 충돌 검사·대체품 찾기 작동 중', true], ['2027 상반기', '브랜드 대시보드, 익명 코드 집계'], ['2027 하반기', '코드 시딩, 다움 리포트'], ['이후', '초개인화 맞춤형 화장품']].map(([t, d, now], i) => `<div class="ms${now ? ' now' : ''}" style="--i:${i}"><b>${t}</b><span>${d}</span></div>`).join('')}</div>
     <a class="pt-next" href="#partners-vision"><small>NEXT DAWM</small><b>기록이 쌓이면, 나만의 화장품이 된다</b><span>초개인화 맞춤형 화장품 보기 →</span></a>
     ${lite ? `<div class="nums sm" style="margin-top:40px">${[[D.prod.length, '제품'], [D.ing.length, '성분'], [D.con.length, '성분 개념'], [PT_CODES.length, '스킨코드']].map(([n, t]) => `<div><b data-count="${n}">0</b><span>${t}</span></div>`).join('')}</div>` : ''}</section>
   <section data-full class="pt-sec rv pt-scen"><div class="eb">SCENARIO</div><h2>이렇게 함께할 수 있다</h2>

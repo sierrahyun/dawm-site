@@ -624,3 +624,6 @@ table.cmp tr.on td:first-child{box-shadow:inset 3px 0 0 var(--accent2)}
 .adm-new{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px}.adm-new .input{height:40px;font-size:14px;padding:0 10px}
 .adm-list{display:grid;gap:8px}.adm-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px}.adm-item a{text-decoration:none;color:inherit}
 @media (max-width:760px){.adm .adm-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.adm-row{grid-template-columns:24px minmax(0,1fr)}.adm-row>span:last-child{grid-column:1/-1}.adm-new{grid-template-columns:1fr}}
+
+/* 체험 계정 안내 (My room) */
+.roomnote{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 16px;margin-bottom:14px;border-radius:14px;background:var(--soft);border:1px solid var(--line);font-size:14px}

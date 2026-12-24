@@ -21,8 +21,8 @@ const DEFAULT_STATE = () => ({
     { pid: 'physiogel-dmt-cream', note: '턱에 좁쌀', sus: ['coconut-oil'] }
   ],
   layout: [
-    { id: 'naum', size: 'm' }, { id: 'tonight', size: 'm' }, { id: 'retinol', size: 'm' },
     { id: 'shelf', size: 'l' }, { id: 'drawer', size: 'm' },
+    { id: 'naum', size: 'm' }, { id: 'tonight', size: 'm' }, { id: 'retinol', size: 'm' },
     { id: 'diary', size: 'm' }, { id: 'condition', size: 'm' }, { id: 'guestbook', size: 'm' }
   ],
   retinolDays: [1, 4],      // 0=일 ... 6=토

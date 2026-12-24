@@ -52,7 +52,7 @@ function prodRow(p, i, code, extra = '') {
     <span class="pinfo"><span class="b">${esc(p.brand)} · ${esc(p.cat)}</span><span class="n" style="display:block">${esc(p.name)}</span>
     <span class="m">${esc(p.vol)} · ${won(p.price)} <span class="muted">(참고가)</span></span>
     <span class="chips" style="gap:4px;margin-top:6px">${keys.map(k => `<span class="tag">${esc(k.ko.split('(')[0])}</span>`).join('')}${extra}</span></span>
-    ${s != null ? `<span class="score"><b class="${scClass(s)}">${s}</b><span>${code} 점수</span></span>` : `<span class="score"><b style="font-size:16px">${(p.pop / 1000).toFixed(1)}k</b><span>저장</span></span>`}</a>`;
+    ${s != null ? `<span class="score"><b class="${scClass(s)}">${s}</b><span>${code} 점수</span></span>` : `<span class="score"><b style="font-size:16px">${(p.pop / 1000).toFixed(1)}k</b><span>저장 · 예시</span></span>`}</a>`;
 }
 
 /* ================= HOME ================= */
@@ -110,6 +110,7 @@ route('login', v => {
     </div>
     <div class="pane"><form class="box" data-form="login" novalidate>
       <h1 class="h2" style="font-size:26px">로그인</h1><p class="muted" style="margin:6px 0 24px">로그인하면 스킨코드 진단을 시작할 수 있어요.</p>
+      <p class="small" style="margin:-14px 0 22px;padding:10px 12px;border-radius:12px;background:var(--soft)">체험 계정 <b>dawmtest / dawmtest</b>에는 가상 사용자 ‘신현’의 3주치 기록(선반·서랍·일기·이웃)이 미리 담겨 있어요. 스킨코드는 직접 진단한 결과로 바뀌어요.</p>
       <label class="field"><span>아이디</span><input class="input" name="id" autocomplete="username" required></label>
       <label class="field"><span>비밀번호</span><input class="input" type="password" name="pw" autocomplete="current-password" required></label>
       <div class="err" id="lerr" role="alert"></div>
@@ -121,6 +122,8 @@ FORMS.login = (f, fd) => {
   const id = (fd.get('id') || '').trim(), pw = fd.get('pw') || '';
   if (!id || !pw) { $('#lerr').textContent = '아이디와 비밀번호를 입력해 주세요.'; return; }
   if (id === 'dawmtest' && pw === 'dawmtest') {
+    const last = st().lastUser;
+    if (last && last.code) { st().user = { id, name: '신현', code: last.code, answers: last.answers, diagnosedAt: last.diagnosedAt }; S.save(); go('home'); toast(`지난 진단 결과(${last.code})를 불러왔어요 · 다시 진단은 프로필 메뉴에서`); return; }
     st().user = { id, name: '신현', code: null, answers: null }; S.save(); go('diagnosis');
   } else $('#lerr').textContent = '아이디 또는 비밀번호가 맞지 않아요. (테스트 계정: dawmtest / dawmtest)';
 };
@@ -137,7 +140,7 @@ route('diagnosis', v => {
         <span class="orb" style="width:64px;height:64px;display:block;margin:0 auto 18px"></span>
         <div class="serif" style="font-size:20px;color:#9A6F38">Skin code</div>
         <h1 class="h1">${esc(me().name)}님, 반가워요.<br>이제 스킨코드를 찾아볼게요.</h1>
-        <p class="muted" style="margin:14px auto 28px;max-width:460px">유분 · 민감 · 색소 · 탄력, 네 단계면 끝나요. 단계마다 4문항씩, 약 2분. 정답은 없으니 요즘 내 피부를 떠올리며 골라주세요.</p>
+        <p class="muted" style="margin:14px auto 28px;max-width:460px">유분 · 민감 · 색소 · 탄력, 네 단계면 끝나요. 단계마다 4문항씩, 약 2~3분. 정답은 없으니 요즘 내 피부를 떠올리며 골라주세요.</p>
         <button class="btn dark" style="height:56px;padding:0 34px;font-size:16px" data-act="qstart">피부진단 시작하기</button>
         ${me().code ? `<div style="margin-top:14px"><a href="#home" class="small muted">이전 결과(${me().code})로 돌아가기</a></div>` : ''}
       </div></div>`;
@@ -494,13 +497,13 @@ function recList() {
 
 /* ================= PRODUCT ================= */
 route('product', (v, id) => {
-  const p = D.prodById[id]; if (!p) { v.innerHTML = '<div class="wrap blk">제품을 찾을 수 없어요.</div>'; return; }
+  const p = D.prodById[id]; if (!p) { v.innerHTML = '<div class="wrap blk"><h1 class="h2">제품을 찾을 수 없어요</h1><p class="muted">주소가 바뀌었거나 아직 DB에 없는 제품이에요.</p><p><a class="btn" href="#ranking">제품 랭킹 보기</a> <a class="btn" href="#recommend">조건으로 추천받기</a></p></div>'; return; }
   const code = myCode() || UI.prefs.pcode || null;
   const a = code ? analyze(p.ing, code, { prod: p }) : null;
   const goodSet = new Set(a ? a.good.map(x => x.ing.id) : []), warnSet = new Set(a ? a.warn.map(x => x.ing.id) : []), pSet = new Set(a ? a.personal.map(x => x.id) : []);
   const onShelf = me() && st().shelf.some(s => s.pid === p.id);
   v.innerHTML = `<section class="blk"><div class="wrap" style="max-width:980px">
-    <a href="#ranking" class="small muted">← 제품 랭킹</a>
+    <a href="#ranking" class="small muted" data-act="back">← 이전 화면</a>
     <div class="grid" style="grid-template-columns:minmax(200px,280px) 1fr;gap:28px;margin-top:16px;align-items:start" id="pgrid">
       <div class="card" style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:${(CAT_COLOR[p.cat] || CAT_COLOR['크림'])[0]}">${bottle(p.cat, p.texture, p.id).replace('class="pvis"', 'class="pvis" style="width:70%;height:70%;background:none"')}</div>
       <div><div class="muted">${esc(p.brand)} · ${esc(p.company)}</div><h1 class="h1" style="font-size:clamp(24px,3vw,34px)">${esc(p.name)}</h1>
@@ -529,7 +532,7 @@ UI.liveLog = []; UI.liveIdx = 0;
 function roomCard(r) {
   const m = r.msgs[r.msgs.length - 1];
   return `<a class="roomcard" href="#room-${r.id}"><span class="roomimg" style="${img(r.img, 'linear-gradient(135deg,#F1EEF8,#E2DCF0)')}"></span>
-  <span style="flex:1;min-width:0"><b>${esc(r.name)}</b>${r.hot ? '<span class="hot">HOT</span>' : ''}<br><span class="small muted">${r.members.toLocaleString()}명 · ${esc(r.desc)}</span>
+  <span style="flex:1;min-width:0"><b>${esc(r.name)}</b>${r.hot ? '<span class="hot">HOT</span>' : ''}<br><span class="small muted">${r.members.toLocaleString()}명(예시) · ${esc(r.desc)}</span>
   <br><span class="small" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m[0])}: ${esc(m[3])}</span></span></a>`;
 }
 function typeRoom(code) {
@@ -593,7 +596,7 @@ route('room', (v, id) => {
     <div class="grid" style="grid-template-columns:1fr minmax(260px,320px);gap:24px;align-items:start;margin-top:12px" id="rgrid">
       <div class="card" style="padding:0;overflow:hidden">
         <div style="display:flex;gap:14px;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)"><span class="roomimg" style="${img(r.img, 'linear-gradient(135deg,#F1EEF8,#E2DCF0)')};width:52px;height:52px"></span>
-          <div><b style="font-size:18px">${esc(r.name)}</b><div class="small muted">${r.members.toLocaleString()}명 · ${esc(r.desc)}</div></div></div>
+          <div><b style="font-size:18px">${esc(r.name)}</b><div class="small muted">${r.members.toLocaleString()}명(예시) · ${esc(r.desc)}</div></div></div>
         <div id="cmsgs" style="padding:8px 20px;max-height:56vh;overflow:auto">${r.msgs.map(m => cmsgHTML(m)).join('')}${live.map(m => cmsgHTML([m[1], m[2], 0, m[3]], true)).join('')}${mine.map(m => cmsgHTML([me() ? me().name : '나', myCode() || '', 0, m.t], true)).join('')}</div>
         <form data-form="post" data-room="${r.id}" style="position:relative;padding:12px;border-top:1px solid var(--line)">
           <div class="ac" id="ac" hidden></div>
