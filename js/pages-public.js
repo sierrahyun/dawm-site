@@ -502,7 +502,7 @@ route('product', (v, id) => {
   v.innerHTML = `<section class="blk"><div class="wrap" style="max-width:980px">
     <a href="#ranking" class="small muted">← 제품 랭킹</a>
     <div class="grid" style="grid-template-columns:minmax(200px,280px) 1fr;gap:28px;margin-top:16px;align-items:start" id="pgrid">
-      <div class="card" style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:${(CAT_COLOR[p.cat] || CAT_COLOR['크림'])[0]}">${bottle(p.cat, p.texture, p.id).replace('class="pvis"', 'class="pvis" style="width:70%;height:70%;background:none"')}</div>
+      <div class="pimgbox"><div class="card pimg">${bottle(p.cat, p.texture, p.id).replace('class="pvis"', 'class="pvis big"')}</div><a class="small muted" href="${esc(p.official || p.src)}" target="_blank" rel="noopener">이미지는 출처 페이지에서 불러와요 · 원문 보기 ↗</a></div>
       <div><div class="muted">${esc(p.brand)} · ${esc(p.company)}</div><h1 class="h1" style="font-size:clamp(24px,3vw,34px)">${esc(p.name)}</h1>
         <div style="margin:8px 0 16px">${esc(p.cat)} · ${esc(p.texture)} · ${esc(p.vol)} · <b>${won(p.price)}</b> <span class="muted small">(참고가)</span></div>
         ${a ? `<div class="card" style="display:flex;gap:18px;align-items:center;background:var(--soft)"><div class="score" style="min-width:86px"><b class="${scClass(a.score)}" style="font-size:40px">${a.score}</b><span>${code} 다움 점수</span></div>
