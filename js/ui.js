@@ -140,6 +140,7 @@ function maybePopups(r) {
   $$('.popup').forEach(p => p.remove());
   if (typeof NS !== 'undefined' && NS) return;   // 발표용 화면에서는 팝업 생략
   const seen = st().seen;
+  if (!seen.guide) { setTimeout(() => { if (!st().seen.guide && !$('#mbg')) openGuide(); }, 500); return; }
   if (r === 'home' && !myCode() && !seen.diag) {
     setTimeout(() => {
       if (current() !== 'home' || myCode() || st().seen.diag) return;
@@ -181,6 +182,36 @@ function bindActions() {
     if (!e.target.closest('.menu') && !e.target.closest('[data-act="noti"]') && !e.target.closest('[data-act="profile"]')) closeMenus();
   });
 }
+/* ---------- visitor guide (first visit) ---------- */
+function openGuide() {
+  st().seen.guide = 1; S.save();
+  const logged = !!me(), coded = !!myCode();
+  modal(`<div class="guide">
+    <button class="x" data-act="guidedone" aria-label="닫기">${ICON.x}</button>
+    <div class="g-eb">VISITOR GUIDE</div>
+    <h2>다움에 처음 오셨나요?</h2>
+    <p class="muted g-lead">다움은 내 피부를 기준으로 모든 화장품을 다시 읽어주는 초개인화 뷰티 큐레이션 플랫폼이에요. 아래 순서로 둘러보시면 로그인 전후의 차이를 가장 잘 느끼실 수 있어요.</p>
+    <ol class="g-steps">
+      <li><b>로그인 전, 자유롭게 둘러보기</b><span>랭킹, 성분사전, 피부타입 커뮤니티를 먼저 살펴보세요. 성분사전에서 ‘나이아신아마이드’를 검색하면 성분 관계망과 그 성분이 든 제품까지 이어져요.</span></li>
+      <li><b>체험 계정으로 로그인</b><span>‘로그인’ 메뉴에서 아래 계정을 입력해 주세요.</span>
+        <div class="g-acc"><span>아이디 <b>dawmtest</b></span><span>비밀번호 <b>dawmtest</b></span></div></li>
+      <li><b>스킨코드 진단 (16문항 · 약 3분)</b><span>진단을 마치면 메뉴와 색감이 바뀌고, 모든 제품 옆에 내 피부 점수가 붙어요.</span></li>
+      <li><b>My room에서 나만의 화장대 꾸미기</b><span>쓰는 제품과 안 맞았던 제품을 선반에 담아 보세요. 기록할 때마다 점수가 다시 계산되고, 나움에게 “이거 사도 돼?”라고 물으면 내 선반을 기준으로 답해요.</span></li>
+    </ol>
+    <div class="g-btns">
+      <button class="btn" data-act="guidedone">먼저 둘러볼게요</button>
+      ${logged ? `<a class="btn dark" href="#${coded ? 'myroom' : 'diagnosis'}" data-act="guidedone">${coded ? 'My room으로 가기' : '스킨코드 진단하기'}</a>` : '<button class="btn dark" data-act="guidelogin">체험 계정으로 로그인</button>'}
+    </div>
+    <p class="g-foot muted">이 안내는 화면 맨 아래 ‘이용 가이드’에서 언제든 다시 볼 수 있어요.</p>
+  </div>`);
+  const m = $('#mbg .modal'); if (m) m.classList.add('guidebox');
+}
+act('guide', () => openGuide());
+act('guidedone', () => { st().seen.guide = 1; S.save(); closeModal(); });
+act('guidelogin', () => {
+  st().seen.guide = 1; S.save(); closeModal(); go('login');
+  setTimeout(() => { const f = $('form'); if (!f) return; const i = f.querySelector('[name=id]'), p = f.querySelector('[name=pw]'); if (i) i.value = 'dawmtest'; if (p) p.value = 'dawmtest'; }, 120);
+});
 act('closepop', a => { st().seen[a.dataset.k] = 1; S.save(); a.closest('.popup') && a.closest('.popup').remove(); });
 act('close', () => closeModal());
 act('noti', a => openMenu(a, notifications().map(([t, d]) => `<div class="noti"><b>${esc(t)}</b><span class="muted">${esc(d)}</span></div>`).join('')));
