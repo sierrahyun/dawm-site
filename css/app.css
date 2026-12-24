@@ -641,3 +641,7 @@ select.input{appearance:none;-webkit-appearance:none;background-image:url("data:
 .pvis.big svg{width:42%;height:60%}
 @media(max-width:760px){.topbar{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pimg{max-width:200px}}
 .pvis.big{align-items:center}
+/* ---------- optional: 세리프 이탤릭 키커 → 산세리프 (취향 선택) ---------- */
+.serif{font-family:var(--sans)!important;font-style:normal;font-weight:700;font-size:12px!important;letter-spacing:.16em;text-transform:uppercase;color:#8E2A5E!important;opacity:1!important}
+.rank,.code,.typegrid a b{font-family:var(--sans)!important;font-weight:800;font-style:normal;font-variant-numeric:tabular-nums}
+.word{font-family:var(--sans);font-weight:800;font-size:22px;letter-spacing:.14em;text-transform:uppercase}
