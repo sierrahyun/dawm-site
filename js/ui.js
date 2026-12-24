@@ -164,7 +164,7 @@ function maybePopups(r) {
       if (st().seen.ad || !['home', 'ranking'].includes(current()) || $('.popup') || $('#mbg')) return;
       const p = document.createElement('div'); p.className = 'popup ad';
       p.innerHTML = `<button class="x" data-act="closepop" data-k="ad" aria-label="닫기">${ICON.x}</button>
-        <span class="tag" style="background:#D7F06A;color:#0F4C4A">AD · 가상 브랜드</span>
+        <span class="tag ad">AD · 가상 브랜드</span>
         <div style="font-family:var(--serif);font-size:30px;margin:10px 0 0;color:#D7F06A">LUMA</div>
         <b style="font-size:18px">물처럼 스며드는 데일리 선세럼</b>
         <p style="opacity:.85;margin:8px 0 16px">무기자차 × 히알루론산. 첫 구매 30% 할인 쿠폰.</p>
