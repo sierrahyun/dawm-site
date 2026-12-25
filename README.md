@@ -1,5 +1,9 @@
 # 다움 DAWM — 초개인화 뷰티 큐레이션 (수업 프로젝트 프로토타입)
 
+- **웹사이트:** https://dawm-site.vercel.app
+- **체험 계정:** `dawmtest` / `dawmtest`
+- **발표 자료:** https://dawm-site.vercel.app/present/
+
 정적 사이트(HTML/CSS/JS)라서 빌드 없이 그대로 Vercel·GitHub Pages에 올릴 수 있어요.
 
 ## 흐름
